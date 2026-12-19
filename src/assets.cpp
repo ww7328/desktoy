@@ -16,6 +16,8 @@ const int kWalkIds[] = {IDR_WALK_00, IDR_WALK_01, IDR_WALK_02, IDR_WALK_03,
                         IDR_WALK_04, IDR_WALK_05, IDR_WALK_06, IDR_WALK_07};
 const int kSleepIds[] = {IDR_SLEEP_00, IDR_SLEEP_01, IDR_SLEEP_02,
                          IDR_SLEEP_03, IDR_SLEEP_04, IDR_SLEEP_05};
+const int kPetIds[] = {IDR_PET_00, IDR_PET_01, IDR_PET_02,
+                       IDR_PET_03, IDR_PET_04, IDR_PET_05};
 
 template <size_t N>
 int ArraySize(const int (&)[N]) {
@@ -31,6 +33,7 @@ bool Assets::Load(HINSTANCE instance, const std::wstring& exeDir) {
     ok = LoadState(L"idle", kIdleIds, ArraySize(kIdleIds), idle_) && ok;
     ok = LoadState(L"walk", kWalkIds, ArraySize(kWalkIds), walk_) && ok;
     ok = LoadState(L"sleep", kSleepIds, ArraySize(kSleepIds), sleep_) && ok;
+    ok = LoadState(L"pet", kPetIds, ArraySize(kPetIds), pet_) && ok;
     return ok;
 }
 

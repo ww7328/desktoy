@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(DeskToy VERSION 0.1.0 LANGUAGES CXX RC)
+project(DeskToy VERSION 0.2.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,11 @@ add_executable(DeskToy WIN32
 target_include_directories(DeskToy PRIVATE src)
 target_compile_definitions(DeskToy PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_link_libraries(DeskToy PRIVATE gdiplus gdi32 user32 shell32 ole32 comctl32 shlwapi)
+
+file(GLOB_RECURSE DESKTOY_ART
+    "${CMAKE_SOURCE_DIR}/assets/frames/*.png"
+    "${CMAKE_SOURCE_DIR}/assets/icon.ico")
+set_property(SOURCE res/app.rc PROPERTY OBJECT_DEPENDS ${DESKTOY_ART})
 
 if(MINGW)
     target_compile_options(DeskToy PRIVATE -Wall -Wextra -Wno-unused-parameter

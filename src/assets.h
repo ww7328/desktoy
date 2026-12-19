@@ -30,6 +30,9 @@ public:
     const FrameSet& sleep() const {
         return sleep_;
     }
+    const FrameSet& pet() const {
+        return pet_;
+    }
 
 private:
     bool LoadState(const std::wstring& name, const int* ids, int idCount, FrameSet& out);
@@ -42,4 +45,5 @@ private:
     FrameSet idle_;
     FrameSet walk_;
     FrameSet sleep_;
+    FrameSet pet_;
 };

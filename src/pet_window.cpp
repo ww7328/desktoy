@@ -476,6 +476,15 @@ void PetWindow::ApplyDecay(double dt) {
 void PetWindow::UpdateBehavior(double dt) {
     behaviorTimer_ -= dt;
 
+    if (anim_ == AnimState::Pet) {
+        reactionTimer_ -= dt;
+        if (reactionTimer_ <= 0.0) {
+            SetAnim(AnimState::Idle);
+            behaviorTimer_ = RandomRange(3.0, 6.0);
+        }
+        return;
+    }
+
     if (anim_ == AnimState::Sleep) {
         if (energy_ >= 95.0) {
             SetAnim(AnimState::Idle);
@@ -514,6 +523,8 @@ void PetWindow::AdvanceFrames(double dt) {
         duration = 0.09;
     } else if (anim_ == AnimState::Sleep) {
         duration = 0.45;
+    } else if (anim_ == AnimState::Pet) {
+        duration = 0.12;
     }
     int count = static_cast<int>(frames.frames.size());
     frameClock_ += dt;
@@ -599,16 +610,21 @@ const FrameSet& PetWindow::FramesFor(AnimState state) const {
     if (state == AnimState::Sleep && !assets_.sleep().empty()) {
         return assets_.sleep();
     }
+    if (state == AnimState::Pet && !assets_.pet().empty()) {
+        return assets_.pet();
+    }
     return assets_.idle();
 }
 
 void PetWindow::Pet() {
-    if (anim_ == AnimState::Sleep) {
-        SetAnim(AnimState::Idle);
-        Say(L"Mmm?");
+    if (anim_ == AnimState::Pet) {
+        frame_ = 0;
+        frameClock_ = 0.0;
     } else {
-        Say(L"Purr~");
+        SetAnim(AnimState::Pet);
     }
+    reactionTimer_ = 1.4;
+    Say(L"Hehe~");
     mood_ = Clamp01To100(mood_ + 9.0);
     energy_ = Clamp01To100(energy_ + 0.5);
     behaviorTimer_ = std::max(behaviorTimer_, 4.0);

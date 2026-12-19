@@ -17,6 +17,7 @@ enum class AnimState {
     Idle,
     Walk,
     Sleep,
+    Pet,
 };
 
 class PetWindow {
@@ -91,6 +92,7 @@ private:
     int frame_ = 0;
     double frameClock_ = 0.0;
     double behaviorTimer_ = 4.0;
+    double reactionTimer_ = 0.0;
     int direction_ = 1;
     double walkTargetX_ = 0.0;
 

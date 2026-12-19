@@ -26,3 +26,10 @@
 #define IDR_SLEEP_03 1203
 #define IDR_SLEEP_04 1204
 #define IDR_SLEEP_05 1205
+
+#define IDR_PET_00 1300
+#define IDR_PET_01 1301
+#define IDR_PET_02 1302
+#define IDR_PET_03 1303
+#define IDR_PET_04 1304
+#define IDR_PET_05 1305
