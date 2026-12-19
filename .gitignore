@@ -1,0 +1,8 @@
+build/
+dist/
+.wine-test/
+*.o
+*.obj
+*.log
+__pycache__/
+*.pyc

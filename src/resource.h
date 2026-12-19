@@ -1,0 +1,28 @@
+#pragma once
+
+#define IDI_APP_ICON 101
+
+#define IDR_IDLE_00 1000
+#define IDR_IDLE_01 1001
+#define IDR_IDLE_02 1002
+#define IDR_IDLE_03 1003
+#define IDR_IDLE_04 1004
+#define IDR_IDLE_05 1005
+#define IDR_IDLE_06 1006
+#define IDR_IDLE_07 1007
+
+#define IDR_WALK_00 1100
+#define IDR_WALK_01 1101
+#define IDR_WALK_02 1102
+#define IDR_WALK_03 1103
+#define IDR_WALK_04 1104
+#define IDR_WALK_05 1105
+#define IDR_WALK_06 1106
+#define IDR_WALK_07 1107
+
+#define IDR_SLEEP_00 1200
+#define IDR_SLEEP_01 1201
+#define IDR_SLEEP_02 1202
+#define IDR_SLEEP_03 1203
+#define IDR_SLEEP_04 1204
+#define IDR_SLEEP_05 1205

@@ -1,0 +1,53 @@
+#include "resource.h"
+
+IDI_APP_ICON ICON "assets/icon.ico"
+
+IDR_IDLE_00 RCDATA "assets/frames/idle/frame_00.png"
+IDR_IDLE_01 RCDATA "assets/frames/idle/frame_01.png"
+IDR_IDLE_02 RCDATA "assets/frames/idle/frame_02.png"
+IDR_IDLE_03 RCDATA "assets/frames/idle/frame_03.png"
+IDR_IDLE_04 RCDATA "assets/frames/idle/frame_04.png"
+IDR_IDLE_05 RCDATA "assets/frames/idle/frame_05.png"
+IDR_IDLE_06 RCDATA "assets/frames/idle/frame_06.png"
+IDR_IDLE_07 RCDATA "assets/frames/idle/frame_07.png"
+
+IDR_WALK_00 RCDATA "assets/frames/walk/frame_00.png"
+IDR_WALK_01 RCDATA "assets/frames/walk/frame_01.png"
+IDR_WALK_02 RCDATA "assets/frames/walk/frame_02.png"
+IDR_WALK_03 RCDATA "assets/frames/walk/frame_03.png"
+IDR_WALK_04 RCDATA "assets/frames/walk/frame_04.png"
+IDR_WALK_05 RCDATA "assets/frames/walk/frame_05.png"
+IDR_WALK_06 RCDATA "assets/frames/walk/frame_06.png"
+IDR_WALK_07 RCDATA "assets/frames/walk/frame_07.png"
+
+IDR_SLEEP_00 RCDATA "assets/frames/sleep/frame_00.png"
+IDR_SLEEP_01 RCDATA "assets/frames/sleep/frame_01.png"
+IDR_SLEEP_02 RCDATA "assets/frames/sleep/frame_02.png"
+IDR_SLEEP_03 RCDATA "assets/frames/sleep/frame_03.png"
+IDR_SLEEP_04 RCDATA "assets/frames/sleep/frame_04.png"
+IDR_SLEEP_05 RCDATA "assets/frames/sleep/frame_05.png"
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "DeskToy"
+            VALUE "FileDescription", "DeskToy desktop pet"
+            VALUE "FileVersion", "0.1.0"
+            VALUE "InternalName", "DeskToy"
+            VALUE "OriginalFilename", "DeskToy.exe"
+            VALUE "ProductName", "DeskToy"
+            VALUE "ProductVersion", "0.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
