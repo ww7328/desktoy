@@ -81,7 +81,7 @@ x86_64-w64-mingw32-objdump -p build/DeskToy.exe | grep "DLL Name"
 
 ```text
 assets/
-  icon.ico                 # 托盘图标（内嵌资源，可选同步替换）
+  icon.ico                 # 构建时内嵌的托盘图标（运行时不读取外部图标）
   frames/
     idle/frame_00.png ...  # 待机
     walk/frame_00.png ...  # 走动
@@ -94,7 +94,8 @@ assets/
 - 文件名必须是连续的 `frame_00.png`、`frame_01.png`……；程序从 0 开始读取，
   遇到缺号停止，最多 64 帧。每个状态至少 1 帧，建议 ≥4 帧。
 - 外部目录存在且能解码时优先使用；否则回退到 exe 内嵌的占位帧。
-- 修改后重启程序生效；内嵌资源不会自动更新，若要打包新素材需重新构建。
+- 修改后重启程序生效；动画帧的内嵌副本不会自动更新，若要打包新素材需重新构建。
+- 托盘图标来自 exe 内嵌资源；替换 `assets/icon.ico` 后需重新构建才会生效。
 - 重新生成整套占位素材：`python3 tools/gen_assets.py`。
 
 ## 存档格式
