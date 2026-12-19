@@ -18,6 +18,7 @@ enum class AnimState {
     Walk,
     Sleep,
     Pet,
+    Special,
 };
 
 class PetWindow {
@@ -45,6 +46,13 @@ private:
     void Pet();
     void Feed();
     void ToggleSleep();
+    void TouchInteraction();
+    bool PlaySpecial(const std::wstring& id, const wchar_t* bubble, double frameSeconds,
+                     double duration);
+    bool MaybePlayIdleAction();
+    bool UpdateReminders(double dt);
+    void ToggleReminders();
+    bool IsNightNow() const;
     void ToggleTopmost();
     void ToggleVisible();
     void ShowTrayMenu();
@@ -93,6 +101,16 @@ private:
     double frameClock_ = 0.0;
     double behaviorTimer_ = 4.0;
     double reactionTimer_ = 0.0;
+    double specialTimer_ = 0.0;
+    double specialFrameSeconds_ = 0.16;
+    std::wstring specialId_;
+    double reminderTimer_ = 900.0;
+    double reminderInterval_ = 900.0;
+    double idleThreshold_ = 300.0;
+    int reminderIndex_ = 0;
+    bool remindersPaused_ = false;
+    std::wstring testAction_;
+    double testActionTimer_ = -1.0;
     int direction_ = 1;
     double walkTargetX_ = 0.0;
 
@@ -103,6 +121,7 @@ private:
     std::wstring bubble_;
     std::chrono::steady_clock::time_point bubbleUntil_{};
     std::chrono::steady_clock::time_point lastTick_{};
+    std::chrono::steady_clock::time_point lastInteraction_{};
 
     std::mt19937 rng_{std::random_device{}()};
     bool quitting_ = false;

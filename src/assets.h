@@ -4,6 +4,7 @@
 #include <objidl.h>
 #include <gdiplus.h>
 
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -33,9 +34,18 @@ public:
     const FrameSet& pet() const {
         return pet_;
     }
+    const FrameSet& action(const std::wstring& id) const {
+        auto it = extra_.find(id);
+        return it == extra_.end() ? idle_ : it->second;
+    }
+    bool hasAction(const std::wstring& id) const {
+        auto it = extra_.find(id);
+        return it != extra_.end() && !it->second.empty();
+    }
 
 private:
     bool LoadState(const std::wstring& name, const int* ids, int idCount, FrameSet& out);
+    bool LoadExtra(const std::wstring& name, const int* ids, int idCount);
     bool LoadExternal(const std::wstring& name, FrameSet& out);
     bool LoadEmbedded(const int* ids, int idCount, FrameSet& out);
     std::unique_ptr<Gdiplus::Bitmap> LoadFromResource(int id);
@@ -46,4 +56,5 @@ private:
     FrameSet walk_;
     FrameSet sleep_;
     FrameSet pet_;
+    std::map<std::wstring, FrameSet> extra_;
 };

@@ -364,11 +364,31 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
     draw_bow(c, cx + 1, cy - 21.4, 2.3, RIBBON, RIBBON_DARK, GOLD)
 
     # Proud, asymmetric brows; softened for the shy reaction.
-    if expr in ("down", "sleep"):
+    if expr in ("down", "sleep", "drink", "happy"):
         c.polyline([(cx - 14, cy - 3.8), (cx - 9, cy - 5.6),
                     (cx - 4, cy - 4.0)], 1.2, HAIR_SHADOW, 230)
         c.polyline([(cx + 4, cy - 4.0), (cx + 9, cy - 5.6),
                     (cx + 14, cy - 3.6)], 1.2, HAIR_SHADOW, 230)
+    elif expr == "angry":
+        c.polyline([(cx - 15, cy - 5.0), (cx - 9, cy - 2.4),
+                    (cx - 4, cy - 1.2)], 1.6, HAIR_SHADOW, 245)
+        c.polyline([(cx + 4, cy - 1.2), (cx + 9, cy - 2.4),
+                    (cx + 15, cy - 5.0)], 1.6, HAIR_SHADOW, 245)
+    elif expr == "fear":
+        c.polyline([(cx - 14, cy - 8.0), (cx - 9, cy - 10.0),
+                    (cx - 4, cy - 8.0)], 1.2, HAIR_SHADOW, 230)
+        c.polyline([(cx + 4, cy - 8.0), (cx + 9, cy - 10.0),
+                    (cx + 14, cy - 8.0)], 1.2, HAIR_SHADOW, 230)
+    elif expr == "worried":
+        c.polyline([(cx - 14, cy - 4.0), (cx - 9, cy - 6.8),
+                    (cx - 4, cy - 4.2)], 1.2, HAIR_SHADOW, 230)
+        c.polyline([(cx + 4, cy - 4.2), (cx + 9, cy - 6.8),
+                    (cx + 14, cy - 4.0)], 1.2, HAIR_SHADOW, 230)
+    elif expr in ("spoiled", "disgust"):
+        c.polyline([(cx - 14, cy - 4.0), (cx - 9, cy - 6.6),
+                    (cx - 4, cy - 3.4)], 1.2, HAIR_SHADOW, 230)
+        c.polyline([(cx + 4, cy - 6.0), (cx + 10, cy - 7.2),
+                    (cx + 15, cy - 5.0)], 1.2, HAIR_SHADOW, 225)
     else:
         c.polyline([(cx - 15, cy - 3.6), (cx - 9, cy - 6.4),
                     (cx - 3, cy - 4.0)], 1.4, HAIR_SHADOW, 245)
@@ -379,7 +399,8 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
     eye_y = cy + 3
     for side in (-1, 1):
         ex = cx + side * 9.5
-        if expr == "open":
+        open_eye = expr in ("open", "proud", "worried") or (expr == "cheeky" and side == 1)
+        if open_eye:
             c.ellipse(ex, eye_y, 4.8, 5.6, EYE_DARK)
             c.ellipse(ex, eye_y + 0.35, 3.8, 4.4, EYE)
             c.ellipse(ex, eye_y + 0.7, 1.35, 2.2, PUPIL)
@@ -391,6 +412,33 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
                         (ex + 4.7, eye_y - 1.8)], 0.7, EYE_DARK, 200)
             c.line(ex + side * 4.6, eye_y - 1.5, ex + side * 6.0, eye_y - 2.6,
                    0.9, EYE_DARK, 220)
+        elif expr == "cheeky":  # wink
+            c.polyline([(ex - 4.3, eye_y + 1.2), (ex, eye_y - 1.8),
+                        (ex + 4.3, eye_y + 1.2)], 1.3, EYE_DARK, 235)
+        elif expr == "angry":
+            c.ellipse(ex, eye_y + 0.3, 4.4, 4.2, EYE_DARK)
+            c.ellipse(ex, eye_y + 0.9, 3.2, 3.0, EYE)
+            c.ellipse(ex, eye_y + 1.1, 1.2, 1.8, PUPIL)
+            c.polyline([(ex - 4.5, eye_y - 0.3), (ex, eye_y - 1.8),
+                        (ex + 4.5, eye_y - 0.3)], 1.9, EYE_DARK, 245)
+        elif expr == "fear":
+            c.ellipse(ex, eye_y, 5.5, 6.2, EYE_DARK)
+            c.ellipse(ex, eye_y, 4.8, 5.5, (252, 246, 236))
+            c.ellipse(ex, eye_y + 0.4, 2.9, 3.5, EYE)
+            c.ellipse(ex, eye_y + 0.7, 1.0, 1.6, PUPIL)
+            c.circle(ex - 1.2, eye_y - 1.4, 1.0, (255, 255, 255), 235)
+        elif expr == "disgust":
+            c.ellipse(ex, eye_y, 4.8, 2.6, EYE_DARK)
+            c.ellipse(ex, eye_y, 3.8, 1.7, EYE)
+            c.ellipse(ex, eye_y, 1.1, 1.2, PUPIL)
+            c.polyline([(ex - 4.6, eye_y - 0.8), (ex, eye_y - 1.8),
+                        (ex + 4.6, eye_y - 0.8)], 1.2, EYE_DARK, 240)
+        elif expr in ("spoiled", "sleep"):
+            c.polyline([(ex - 4.4, eye_y), (ex, eye_y + 2.1),
+                        (ex + 4.4, eye_y)], 1.2, EYE_DARK, 235)
+        elif expr in ("drink", "happy"):
+            c.polyline([(ex - 4.3, eye_y + 1.2), (ex, eye_y - 1.8),
+                        (ex + 4.3, eye_y + 1.2)], 1.1, EYE_DARK, 235)
         elif expr == "down":
             c.ellipse(ex, eye_y + 0.5, 4.3, 4.7, EYE_DARK)
             c.ellipse(ex, eye_y + 1.1, 3.3, 3.4, EYE)
@@ -398,9 +446,6 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
             c.circle(ex - 1.1, eye_y - 0.8, 1.0, (255, 255, 255), 220)
             c.polyline([(ex - 4.4, eye_y - 1.0), (ex, eye_y - 2.0),
                         (ex + 4.4, eye_y - 1.0)], 2.2, EYE_DARK, 245)
-        elif expr == "sleep":
-            c.polyline([(ex - 4.4, eye_y), (ex, eye_y + 2.1),
-                        (ex + 4.4, eye_y)], 1.2, EYE_DARK, 235)
         else:  # blink
             c.polyline([(ex - 4.4, eye_y), (ex, eye_y + 1.6),
                         (ex + 4.4, eye_y)], 1.0, EYE_DARK, 230)
@@ -415,6 +460,25 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
     elif expr == "down":
         c.polyline([(cx - 3.0, cy + 11.0), (cx, cy + 12.0),
                     (cx + 3.0, cy + 11.0)], 0.9, (148, 46, 48), 230)
+    elif expr == "angry":
+        c.ellipse(cx, cy + 12.0, 3.3, 2.2, (118, 28, 34))
+        c.ellipse(cx, cy + 12.2, 1.8, 1.0, (70, 18, 22))
+    elif expr == "fear":
+        c.ellipse(cx, cy + 11.8, 2.2, 1.9, (120, 42, 44))
+    elif expr == "cheeky":
+        c.polyline([(cx - 4.2, cy + 10.8), (cx + 1.0, cy + 12.2),
+                    (cx + 6.5, cy + 9.0)], 1.35, (150, 42, 46), 235)
+    elif expr == "disgust":
+        c.polyline([(cx - 4.0, cy + 11.2), (cx - 1.0, cy + 9.8),
+                    (cx + 2.0, cy + 11.6), (cx + 4.5, cy + 10.2)],
+                   1.1, (138, 52, 54), 235)
+    elif expr in ("spoiled", "worried"):
+        c.polyline([(cx - 3.6, cy + 11.4), (cx - 1.2, cy + 10.2),
+                    (cx + 1.2, cy + 12.0), (cx + 3.6, cy + 10.8)],
+                   1.0, (148, 46, 48), 230)
+    elif expr == "drink":
+        c.polyline([(cx - 2.6, cy + 11.2), (cx, cy + 12.0),
+                    (cx + 2.6, cy + 11.2)], 0.9, (148, 46, 48), 230)
     else:
         c.polyline([(cx - 4.0, cy + 11.0), (cx + 1.0, cy + 12.2),
                     (cx + 6.5, cy + 9.2)], 1.25, (150, 42, 46), 235)
@@ -462,7 +526,7 @@ def draw_shoes(c, dx, dy, leg_l, leg_r):
         c.ellipse(x - 1.1, 118.8 + dy - lift, 2.0, 0.8, (104, 58, 56), 120)
 
 
-def draw_standing_body(c, dx, dy, leg_l, leg_r):
+def draw_standing_body(c, dx, dy, leg_l, leg_r, draw_arms=True):
     draw_shoes(c, dx, dy, leg_l, leg_r)
 
     # Long crimson skirt, ankle length.
@@ -504,14 +568,15 @@ def draw_standing_body(c, dx, dy, leg_l, leg_r):
     # Small puff sleeves and white gloves.
     c.ellipse(50 + dx, 62 + dy, 6.0, 5.0, DRESS)
     c.ellipse(78 + dx, 62 + dy, 6.0, 5.0, DRESS)
-    c.line(50 + dx, 63 + dy, 54 + dx, 81 + dy, 6.0, DRESS)
-    c.line(78 + dx, 63 + dy, 74 + dx, 81 + dy, 6.0, DRESS)
-    draw_glove_cuff(c, 54 + dx, 81.5 + dy)
-    draw_glove_cuff(c, 74 + dx, 81.5 + dy)
-    draw_glove(c, 59 + dx, 84.5 + dy, 2.4)
-    draw_glove(c, 69 + dx, 84.5 + dy, 2.4)
-    draw_glove(c, 64 + dx, 85.5 + dy, 2.1)
-    c.line(59 + dx, 84.8 + dy, 64 + dx, 85.4 + dy, 0.4, GLOVE_LINE, 170)
+    if draw_arms:
+        c.line(50 + dx, 63 + dy, 54 + dx, 81 + dy, 6.0, DRESS)
+        c.line(78 + dx, 63 + dy, 74 + dx, 81 + dy, 6.0, DRESS)
+        draw_glove_cuff(c, 54 + dx, 81.5 + dy)
+        draw_glove_cuff(c, 74 + dx, 81.5 + dy)
+        draw_glove(c, 59 + dx, 84.5 + dy, 2.4)
+        draw_glove(c, 69 + dx, 84.5 + dy, 2.4)
+        draw_glove(c, 64 + dx, 85.5 + dy, 2.1)
+        c.line(59 + dx, 84.8 + dy, 64 + dx, 85.4 + dy, 0.4, GLOVE_LINE, 170)
 
 
 def draw_glove(c, x, y, r):
@@ -562,6 +627,333 @@ def draw_sleeping_body(c, breath):
     draw_glove(c, 59, 97, 2.3)
     draw_glove(c, 69, 97, 2.3)
     c.line(59, 97, 69, 97, 0.4, GLOVE_LINE, 160)
+
+
+def draw_action_arms(c, dx, dy, left, right):
+    for side, hand in ((-1, left), (1, right)):
+        sx = 64 + dx + side * 14
+        sy = 63 + dy
+        ex = (sx + hand[0]) / 2.0 + side * 5.0
+        ey = (sy + hand[1]) / 2.0 + 4.0
+        pts = smooth_path([(sx, sy), (ex, ey), hand], 6)
+        c.polyline(pts, 6.2, DRESS)
+        cuff = pts[max(0, int(len(pts) * 0.78))]
+        draw_glove_cuff(c, cuff[0], cuff[1])
+        draw_glove(c, hand[0], hand[1], 2.25)
+
+
+def draw_water_sleeve(c, hand, side, phase):
+    for k in range(2):
+        ctrl = (hand[0] + side * (10 + k * 7), hand[1] + 14 + phase * 8)
+        end = (hand[0] + side * (18 + k * 8), hand[1] + 34 + phase * 12 + k * 4)
+        pts = [qbez(hand, ctrl, end, i / 10.0) for i in range(11)]
+        c.polyline(pts, 3.3, APRON, 210)
+        c.polyline(pts, 1.0, RIBBON, 150)
+
+
+def draw_sword(c, hand, angle):
+    blade = 27.0
+    tip = (hand[0] + math.cos(angle) * blade, hand[1] + math.sin(angle) * blade)
+    tail = (hand[0] - math.cos(angle) * 5.0, hand[1] - math.sin(angle) * 5.0)
+    c.line(tail[0], tail[1], tip[0], tip[1], 2.6, (36, 34, 42))
+    c.line(tail[0], tail[1], tip[0], tip[1], 1.5, (226, 232, 240))
+    px = -math.sin(angle) * 4.2
+    py = math.cos(angle) * 4.2
+    c.line(hand[0] - px, hand[1] - py, hand[0] + px, hand[1] + py, 2.0, GOLD)
+    c.circle(hand[0], hand[1], 2.3, GOLD)
+    c.circle(hand[0], hand[1], 1.0, RIBBON_DARK)
+
+
+def draw_cup(c, hand):
+    c.ellipse(hand[0], hand[1] + 0.5, 3.2, 2.6, (238, 247, 250))
+    c.line(hand[0] - 3.0, hand[1] - 1.0, hand[0] + 3.0, hand[1] - 1.0, 0.8,
+           (170, 200, 210), 220)
+    c.ellipse(hand[0], hand[1] - 0.5, 2.3, 0.9, (184, 220, 228), 230)
+    for ox in (-1.5, 0.5):
+        c.polyline([(hand[0] + ox, hand[1] - 4.0),
+                    (hand[0] + ox + 1.0, hand[1] - 7.0),
+                    (hand[0] + ox - 0.5, hand[1] - 10.0)], 0.7,
+                   (220, 236, 240), 180)
+
+
+def draw_pole(c):
+    c.line(96, 15, 96, 121, 3.2, (142, 134, 122))
+    c.line(96, 15, 96, 121, 1.3, (222, 212, 194))
+    c.ellipse(96, 121, 5.5, 1.8, (86, 76, 70), 150)
+    c.circle(96, 15, 2.1, GOLD)
+
+
+def draw_gym_ribbon(c, hand, phase):
+    pts = []
+    for i in range(16):
+        u = i / 15.0
+        x = hand[0] - 8 - u * 26 + math.sin(phase + u * 7.0) * 5.0
+        y = hand[1] + 2 + u * 34 + math.cos(phase + u * 6.0) * 4.0
+        pts.append((x, y))
+    c.polyline(pts, 2.2, RIBBON, 210)
+    c.polyline(pts, 0.8, (255, 220, 210), 170)
+
+
+def draw_anger_marks(c, cx, cy):
+    for i in range(3):
+        x = cx + 17 + i * 3.0
+        y = cy - 16 - i * 2.0
+        c.line(x - 2.5, y + 3.5, x + 2.5, y - 3.5, 1.2, (218, 58, 54), 225)
+        c.line(x - 2.5, y - 3.5, x + 2.5, y + 3.5, 1.2, (218, 58, 54), 225)
+
+
+def draw_sweat(c, cx, cy):
+    for ox, oy, s in ((18, -10, 2.0), (22, -3, 1.5), (15, -16, 1.3)):
+        x = cx + ox
+        y = cy + oy
+        c.triangle((x, y - s * 1.7), (x - s, y + s * 0.2), (x + s, y + s * 0.2),
+                   (132, 196, 226), 220)
+        c.circle(x, y + s * 0.5, s * 0.85, (132, 196, 226), 220)
+
+
+def draw_stink(c, cx, cy):
+    for i in range(2):
+        x = cx - 24 - i * 4
+        y = cy - 12 - i * 5
+        pts = []
+        for k in range(9):
+            u = k / 8.0
+            pts.append((x + math.sin(u * 6.0 + i) * 3.0, y - u * 12.0))
+        c.polyline(pts, 1.3, (124, 176, 104), 210)
+
+
+def draw_sparkles(c, cx, cy):
+    for x, y, s in ((cx + 20, cy - 13, 3.0), (cx - 22, cy - 9, 2.2)):
+        c.line(x - s, y, x + s, y, 1.0, GOLD, 230)
+        c.line(x, y - s, x, y + s, 1.0, GOLD, 230)
+        c.circle(x, y, 0.9, (255, 246, 210), 230)
+
+
+def draw_tears(c, cx, cy):
+    for ox in (-10.0, 10.0):
+        c.ellipse(cx + ox, cy + 9, 1.4, 2.4, (150, 206, 236), 210)
+        c.circle(cx + ox, cy + 11.5, 1.0, (150, 206, 236), 210)
+
+
+def draw_spoiled(c, frame, frames):
+    t = frame / float(frames) * math.tau
+    rock = math.sin(t * 2.0) * 2.2
+    kick = math.sin(t * 3.0) * 3.0
+
+    c.ellipse(64, 119.8, 31, 2.1, (20, 12, 10), 45)
+
+    # Hair spread on the floor.
+    hx = 40 + rock
+    c.ellipse(hx, 101, 24, 18, HAIR_SHADOW)
+    c.ellipse(hx, 100, 22, 16, HAIR_DARK)
+    c.ellipse(hx, 99, 20.5, 14.5, HAIR)
+    for side in (-1, 1):
+        c.ellipse(hx + side * 22, 111, 8, 4.5, HAIR_SHADOW)
+        c.ellipse(hx + side * 22, 110, 6.5, 3.5, HAIR)
+
+    # Body curled on the floor.
+    bx = 75 + rock * 0.5
+    c.ellipse(bx, 108, 25, 11, DRESS_DARK)
+    c.ellipse(bx, 107, 22, 9, DRESS)
+    c.ellipse(bx, 108, 14, 7, APRON)
+    for i in range(7):
+        c.circle(bx - 12 + i * 4, 114 + math.sin(i) * 0.6, 1.3, APRON, 240)
+
+    # Kicking legs and shoes.
+    c.line(88 + rock, 104, 96 + rock, 94 - kick, 6.0, GLOVE, 255)
+    c.ellipse(97 + rock, 92 - kick, 4.6, 2.4, SHOE)
+    c.line(96 + rock, 106, 104 + rock, 99 + kick * 0.5, 5.6, GLOVE, 255)
+    c.ellipse(105 + rock, 97 + kick * 0.5, 4.4, 2.3, SHOE)
+
+    # Flailing arms.
+    c.line(bx - 6, 104, 58 + rock, 91 + kick, 5.4, DRESS)
+    draw_glove(c, 57 + rock, 89 + kick, 2.2)
+    c.line(bx - 16, 108, 34 + rock, 113 - kick * 0.5, 5.2, DRESS)
+    draw_glove(c, 32 + rock, 113 - kick * 0.5, 2.1)
+
+    # Head (upright Q face, lying on its side).
+    draw_face(c, hx - 64, 65, "spoiled", 135)
+    draw_tears(c, hx, 102)
+    for i in range(3):
+        c.circle(112 + i * 3, 118 - i * 2, 1.8 + i * 0.4, (190, 176, 160), 90)
+
+
+def draw_special(c, kind, frame, frames):
+    t = frame / float(frames) * math.tau
+    breath = math.sin(t)
+
+    if kind == "emotion_spoiled":
+        draw_spoiled(c, frame, frames)
+        return
+
+    dx = dy = 0.0
+    hx = hy = 0.0
+    sway = 0.0
+    leg_l = leg_r = 0.0
+    left = (59.0, 84.5)
+    right = (69.0, 84.5)
+    expr = "proud"
+    blush = 60
+    pole = False
+
+    if kind == "dance_chinese":
+        dx = math.sin(t * 2.0) * 3.0
+        dy = -abs(math.sin(t)) * 1.5
+        hx = dx * 0.4
+        hy = -dy * 0.6
+        sway = math.sin(t * 2.0) * 8.0
+        left = (34 + dx, 60 + math.sin(t) * 8 + dy)
+        right = (94 + dx, 60 - math.sin(t) * 8 + dy)
+        leg_l = max(0.0, math.sin(t)) * 1.5
+        leg_r = max(0.0, -math.sin(t)) * 1.5
+        blush = 70
+    elif kind == "dance_indian":
+        dx = math.sin(t * 2.0) * 4.0
+        dy = -abs(math.sin(t * 2.0)) * 1.0
+        hx = math.sin(t * 2.0 + 0.7) * 2.0
+        sway = math.sin(t * 2.0) * 7.0
+        left = (46 + dx, 44 + math.sin(t) * 5 + dy)
+        right = (86 + dx, 68 - math.sin(t) * 5 + dy)
+        blush = 75
+    elif kind == "dance_sword":
+        dx = math.sin(t) * 2.0
+        dy = -abs(math.sin(t)) * 1.2
+        hx = math.sin(t + 0.5) * 1.5
+        sway = math.sin(t * 2.0) * 4.0
+        left = (40 + dx, 70 + dy)
+        right = (88 + dx, 56 + math.sin(t) * 6 + dy)
+        leg_l = 1.0 if frame % 2 == 0 else 0.0
+        leg_r = 1.0 if frame % 2 == 1 else 0.0
+        blush = 60
+    elif kind == "dance_gym":
+        dx = math.sin(t * 2.0) * 2.0
+        dy = -abs(math.sin(t * 2.0)) * 2.0
+        sway = math.sin(t * 2.0) * 4.0
+        if frame in (0, 1, 2):
+            left = (46 + dx, 40 + dy)
+            right = (82 + dx, 40 + dy)
+        elif frame == 3:
+            left = (40 + dx, 58 + dy)
+            right = (82 + dx, 40 + dy)
+        else:
+            left = (46 + dx, 40 + dy)
+            right = (90 + dx, 60 + dy)
+        leg_l = 3.0 if frame in (1, 4) else 0.0
+        blush = 75
+    elif kind == "dance_energetic":
+        dx = math.sin(t * 2.0) * 3.0
+        dy = -abs(math.sin(t * 2.0)) * 2.2
+        hx = math.sin(t * 2.0 + 0.5) * 2.0
+        sway = math.sin(t * 4.0) * 7.0
+        left = (42 + dx, 48 + math.sin(t) * 12 + dy)
+        right = (86 + dx, 48 - math.sin(t) * 12 + dy)
+        leg_l = max(0.0, math.sin(t * 2.0)) * 2.0
+        leg_r = max(0.0, -math.sin(t * 2.0)) * 2.0
+        blush = 85
+    elif kind == "dance_pole":
+        dx = 2.0 + math.sin(t * 2.0) * 1.5
+        dy = -abs(math.sin(t)) * 1.0
+        hx = 1.0
+        sway = math.sin(t * 2.0) * 4.0
+        right = (93.0, 46 + math.sin(t) * 10 + dy)
+        left = (42 + dx, 64 - math.sin(t) * 6 + dy)
+        leg_l = max(0.0, math.sin(t)) * 3.0
+        blush = 60
+        pole = True
+    elif kind == "emotion_angry":
+        dx = math.sin(t * 4.0) * 2.0
+        dy = -abs(math.sin(t * 4.0)) * 1.6
+        hx = math.sin(t * 4.0 + 0.5) * 2.0
+        sway = math.sin(t * 4.0) * 4.0
+        left = (70 + dx, 66 + dy)
+        right = (58 + dx, 66 + dy)
+        leg_l = 2.0 if frame % 2 == 0 else 0.0
+        leg_r = 2.0 if frame % 2 == 1 else 0.0
+        expr = "angry"
+        blush = 130
+    elif kind == "emotion_fear":
+        dx = -2.0 + math.sin(t * 8.0) * 1.2
+        dy = math.sin(t * 8.0) * 0.4
+        hx = -2.0 + math.sin(t * 8.0) * 0.6
+        hy = 1.0
+        sway = math.sin(t * 8.0) * 3.0
+        left = (46 + dx, 56 + dy)
+        right = (82 + dx, 56 + dy)
+        expr = "fear"
+        blush = 30
+    elif kind == "emotion_cheeky":
+        dx = math.sin(t * 2.0) * 1.2
+        hx = 2.0
+        hy = -1.0
+        sway = math.sin(t) * 3.0
+        left = (48 + dx, 76 + dy)
+        right = (70 + dx, 48 + dy)
+        expr = "cheeky"
+        blush = 95
+    elif kind == "emotion_disgust":
+        dx = -2.0
+        hx = -4.0
+        sway = -2.0
+        left = (46 + dx, 78 + dy)
+        right = (68 + dx, 48 + dy)
+        expr = "disgust"
+        blush = 45
+    elif kind == "remind_drink":
+        dy = -abs(math.sin(t * 2.0)) * 0.8
+        hy = -1.0
+        sway = 2.0
+        left = (48.0, 76.0)
+        right = (66 + math.sin(t * 2.0) * 2.0, 50 - math.sin(t * 2.0) * 2.0)
+        expr = "drink"
+        blush = 80
+    elif kind == "remind_toilet":
+        dx = math.sin(t * 4.0) * 1.2
+        hy = 1.0
+        sway = 2.0
+        left = (52 + dx, 84.0)
+        right = (60 + dx, 80.0)
+        leg_l = 2.0 if frame % 2 == 0 else 0.0
+        expr = "worried"
+        blush = 100
+    elif kind == "remind_move":
+        dx = math.sin(t * 2.0) * 2.0
+        dy = -abs(math.sin(t * 2.0)) * 1.6
+        hy = -1.0
+        sway = math.sin(t * 2.0) * 5.0
+        left = (46 + dx, 38 + dy)
+        right = (82 + dx, 38 + dy)
+        leg_l = max(0.0, math.sin(t * 2.0)) * 1.5
+        leg_r = max(0.0, -math.sin(t * 2.0)) * 1.5
+        expr = "happy"
+        blush = 80
+
+    if pole:
+        draw_pole(c)
+    draw_cape(c, dx, dy)
+    draw_standing_body(c, dx, dy, leg_l, leg_r, draw_arms=False)
+    draw_cape_front(c, dx, dy)
+    draw_hair(c, hx, hy, sway)
+    draw_face(c, hx, hy, expr, blush)
+    draw_action_arms(c, dx, dy, left, right)
+
+    if kind == "dance_chinese":
+        draw_water_sleeve(c, left, -1, math.sin(t * 2.0))
+        draw_water_sleeve(c, right, 1, math.sin(t * 2.0))
+    elif kind == "dance_sword":
+        draw_sword(c, right, -1.2 + math.sin(t) * 1.8)
+    elif kind == "dance_gym":
+        draw_gym_ribbon(c, right, t * 2.0)
+    elif kind == "remind_drink":
+        draw_cup(c, right)
+
+    if kind == "emotion_angry":
+        draw_anger_marks(c, 64 + hx, 37 + hy)
+    elif kind == "emotion_fear":
+        draw_sweat(c, 64 + hx, 37 + hy)
+    elif kind == "emotion_cheeky":
+        draw_sparkles(c, 64 + hx, 37 + hy)
+    elif kind == "emotion_disgust":
+        draw_stink(c, 64 + hx, 37 + hy)
 
 
 def draw_maid(c, kind, frame, frames):
@@ -681,7 +1073,10 @@ def png_bytes(rgba, width, height):
 
 def render_frame(kind, frame, frames):
     c = Canvas(FRAME * SS, SS)
-    draw_maid(c, kind, frame, frames)
+    if kind in ("idle", "walk", "sleep", "pet"):
+        draw_maid(c, kind, frame, frames)
+    else:
+        draw_special(c, kind, frame, frames)
     return c.downsample(FRAME)
 
 
@@ -787,9 +1182,17 @@ def write_preview(paths):
 
 
 def main():
-    frame_specs = [("idle", 8), ("walk", 8), ("sleep", 6), ("pet", 6)]
-    preview = []
-    for kind, count in frame_specs:
+    base_specs = [("idle", 8), ("walk", 8), ("sleep", 6), ("pet", 6)]
+    action_specs = [
+        ("dance_chinese", 6), ("dance_indian", 6), ("dance_sword", 6),
+        ("dance_gym", 6), ("dance_energetic", 6), ("dance_pole", 6),
+        ("emotion_angry", 6), ("emotion_fear", 6), ("emotion_cheeky", 6),
+        ("emotion_disgust", 6), ("emotion_spoiled", 6),
+        ("remind_drink", 6), ("remind_toilet", 6), ("remind_move", 6),
+    ]
+    base_preview = []
+    action_preview = []
+    for kind, count in base_specs + action_specs:
         outdir = ROOT / "assets" / "frames" / kind
         outdir.mkdir(parents=True, exist_ok=True)
         files = []
@@ -799,7 +1202,10 @@ def main():
             path.write_bytes(png_bytes(rgba, FRAME, FRAME))
             files.append(path)
             print(f"wrote {path.relative_to(ROOT)}")
-        preview.append((kind, files))
+        if (kind, count) in base_specs:
+            base_preview.append((kind, files))
+        else:
+            action_preview.append((kind, files))
 
     icon = ico_bytes([(16, draw_maid_icon(16)),
                       (32, draw_maid_icon(32)),
@@ -808,8 +1214,10 @@ def main():
     print("wrote assets/icon.ico")
 
     (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "preview_frames.png").write_bytes(write_preview(preview))
+    (ROOT / "docs" / "preview_frames.png").write_bytes(write_preview(base_preview))
+    (ROOT / "docs" / "preview_actions.png").write_bytes(write_preview(action_preview))
     print("wrote docs/preview_frames.png")
+    print("wrote docs/preview_actions.png")
 
 
 if __name__ == "__main__":

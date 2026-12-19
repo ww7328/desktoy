@@ -15,6 +15,7 @@ struct PetSave {
     int y = -100000;
     bool topmost = true;
     bool visible = true;
+    bool remindersPaused = false;
     long long lastSaved = 0;
 };
 

@@ -35,8 +35,8 @@ IDR_PET_04 RCDATA "assets/frames/pet/frame_04.png"
 IDR_PET_05 RCDATA "assets/frames/pet/frame_05.png"
 
 1 VERSIONINFO
-FILEVERSION 0,4,0,0
-PRODUCTVERSION 0,4,0,0
+FILEVERSION 0,5,0,0
+PRODUCTVERSION 0,5,0,0
 FILEOS 0x40004L
 FILETYPE 0x1L
 BEGIN
@@ -46,11 +46,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "DeskToy"
             VALUE "FileDescription", "DeskToy desktop pet"
-            VALUE "FileVersion", "0.4.0"
+            VALUE "FileVersion", "0.5.0"
             VALUE "InternalName", "DeskToy"
             VALUE "OriginalFilename", "DeskToy.exe"
             VALUE "ProductName", "DeskToy"
-            VALUE "ProductVersion", "0.4.0"
+            VALUE "ProductVersion", "0.5.0"
         END
     END
     BLOCK "VarFileInfo"
@@ -58,3 +58,102 @@ BEGIN
         VALUE "Translation", 0x0409, 1200
     END
 END
+
+
+IDR_DANCE_CHINESE_00 RCDATA "assets/frames/dance_chinese/frame_00.png"
+IDR_DANCE_CHINESE_01 RCDATA "assets/frames/dance_chinese/frame_01.png"
+IDR_DANCE_CHINESE_02 RCDATA "assets/frames/dance_chinese/frame_02.png"
+IDR_DANCE_CHINESE_03 RCDATA "assets/frames/dance_chinese/frame_03.png"
+IDR_DANCE_CHINESE_04 RCDATA "assets/frames/dance_chinese/frame_04.png"
+IDR_DANCE_CHINESE_05 RCDATA "assets/frames/dance_chinese/frame_05.png"
+
+IDR_DANCE_INDIAN_00 RCDATA "assets/frames/dance_indian/frame_00.png"
+IDR_DANCE_INDIAN_01 RCDATA "assets/frames/dance_indian/frame_01.png"
+IDR_DANCE_INDIAN_02 RCDATA "assets/frames/dance_indian/frame_02.png"
+IDR_DANCE_INDIAN_03 RCDATA "assets/frames/dance_indian/frame_03.png"
+IDR_DANCE_INDIAN_04 RCDATA "assets/frames/dance_indian/frame_04.png"
+IDR_DANCE_INDIAN_05 RCDATA "assets/frames/dance_indian/frame_05.png"
+
+IDR_DANCE_SWORD_00 RCDATA "assets/frames/dance_sword/frame_00.png"
+IDR_DANCE_SWORD_01 RCDATA "assets/frames/dance_sword/frame_01.png"
+IDR_DANCE_SWORD_02 RCDATA "assets/frames/dance_sword/frame_02.png"
+IDR_DANCE_SWORD_03 RCDATA "assets/frames/dance_sword/frame_03.png"
+IDR_DANCE_SWORD_04 RCDATA "assets/frames/dance_sword/frame_04.png"
+IDR_DANCE_SWORD_05 RCDATA "assets/frames/dance_sword/frame_05.png"
+
+IDR_DANCE_GYM_00 RCDATA "assets/frames/dance_gym/frame_00.png"
+IDR_DANCE_GYM_01 RCDATA "assets/frames/dance_gym/frame_01.png"
+IDR_DANCE_GYM_02 RCDATA "assets/frames/dance_gym/frame_02.png"
+IDR_DANCE_GYM_03 RCDATA "assets/frames/dance_gym/frame_03.png"
+IDR_DANCE_GYM_04 RCDATA "assets/frames/dance_gym/frame_04.png"
+IDR_DANCE_GYM_05 RCDATA "assets/frames/dance_gym/frame_05.png"
+
+IDR_DANCE_ENERGETIC_00 RCDATA "assets/frames/dance_energetic/frame_00.png"
+IDR_DANCE_ENERGETIC_01 RCDATA "assets/frames/dance_energetic/frame_01.png"
+IDR_DANCE_ENERGETIC_02 RCDATA "assets/frames/dance_energetic/frame_02.png"
+IDR_DANCE_ENERGETIC_03 RCDATA "assets/frames/dance_energetic/frame_03.png"
+IDR_DANCE_ENERGETIC_04 RCDATA "assets/frames/dance_energetic/frame_04.png"
+IDR_DANCE_ENERGETIC_05 RCDATA "assets/frames/dance_energetic/frame_05.png"
+
+IDR_DANCE_POLE_00 RCDATA "assets/frames/dance_pole/frame_00.png"
+IDR_DANCE_POLE_01 RCDATA "assets/frames/dance_pole/frame_01.png"
+IDR_DANCE_POLE_02 RCDATA "assets/frames/dance_pole/frame_02.png"
+IDR_DANCE_POLE_03 RCDATA "assets/frames/dance_pole/frame_03.png"
+IDR_DANCE_POLE_04 RCDATA "assets/frames/dance_pole/frame_04.png"
+IDR_DANCE_POLE_05 RCDATA "assets/frames/dance_pole/frame_05.png"
+
+IDR_EMOTION_ANGRY_00 RCDATA "assets/frames/emotion_angry/frame_00.png"
+IDR_EMOTION_ANGRY_01 RCDATA "assets/frames/emotion_angry/frame_01.png"
+IDR_EMOTION_ANGRY_02 RCDATA "assets/frames/emotion_angry/frame_02.png"
+IDR_EMOTION_ANGRY_03 RCDATA "assets/frames/emotion_angry/frame_03.png"
+IDR_EMOTION_ANGRY_04 RCDATA "assets/frames/emotion_angry/frame_04.png"
+IDR_EMOTION_ANGRY_05 RCDATA "assets/frames/emotion_angry/frame_05.png"
+
+IDR_EMOTION_FEAR_00 RCDATA "assets/frames/emotion_fear/frame_00.png"
+IDR_EMOTION_FEAR_01 RCDATA "assets/frames/emotion_fear/frame_01.png"
+IDR_EMOTION_FEAR_02 RCDATA "assets/frames/emotion_fear/frame_02.png"
+IDR_EMOTION_FEAR_03 RCDATA "assets/frames/emotion_fear/frame_03.png"
+IDR_EMOTION_FEAR_04 RCDATA "assets/frames/emotion_fear/frame_04.png"
+IDR_EMOTION_FEAR_05 RCDATA "assets/frames/emotion_fear/frame_05.png"
+
+IDR_EMOTION_CHEEKY_00 RCDATA "assets/frames/emotion_cheeky/frame_00.png"
+IDR_EMOTION_CHEEKY_01 RCDATA "assets/frames/emotion_cheeky/frame_01.png"
+IDR_EMOTION_CHEEKY_02 RCDATA "assets/frames/emotion_cheeky/frame_02.png"
+IDR_EMOTION_CHEEKY_03 RCDATA "assets/frames/emotion_cheeky/frame_03.png"
+IDR_EMOTION_CHEEKY_04 RCDATA "assets/frames/emotion_cheeky/frame_04.png"
+IDR_EMOTION_CHEEKY_05 RCDATA "assets/frames/emotion_cheeky/frame_05.png"
+
+IDR_EMOTION_DISGUST_00 RCDATA "assets/frames/emotion_disgust/frame_00.png"
+IDR_EMOTION_DISGUST_01 RCDATA "assets/frames/emotion_disgust/frame_01.png"
+IDR_EMOTION_DISGUST_02 RCDATA "assets/frames/emotion_disgust/frame_02.png"
+IDR_EMOTION_DISGUST_03 RCDATA "assets/frames/emotion_disgust/frame_03.png"
+IDR_EMOTION_DISGUST_04 RCDATA "assets/frames/emotion_disgust/frame_04.png"
+IDR_EMOTION_DISGUST_05 RCDATA "assets/frames/emotion_disgust/frame_05.png"
+
+IDR_EMOTION_SPOILED_00 RCDATA "assets/frames/emotion_spoiled/frame_00.png"
+IDR_EMOTION_SPOILED_01 RCDATA "assets/frames/emotion_spoiled/frame_01.png"
+IDR_EMOTION_SPOILED_02 RCDATA "assets/frames/emotion_spoiled/frame_02.png"
+IDR_EMOTION_SPOILED_03 RCDATA "assets/frames/emotion_spoiled/frame_03.png"
+IDR_EMOTION_SPOILED_04 RCDATA "assets/frames/emotion_spoiled/frame_04.png"
+IDR_EMOTION_SPOILED_05 RCDATA "assets/frames/emotion_spoiled/frame_05.png"
+
+IDR_REMIND_DRINK_00 RCDATA "assets/frames/remind_drink/frame_00.png"
+IDR_REMIND_DRINK_01 RCDATA "assets/frames/remind_drink/frame_01.png"
+IDR_REMIND_DRINK_02 RCDATA "assets/frames/remind_drink/frame_02.png"
+IDR_REMIND_DRINK_03 RCDATA "assets/frames/remind_drink/frame_03.png"
+IDR_REMIND_DRINK_04 RCDATA "assets/frames/remind_drink/frame_04.png"
+IDR_REMIND_DRINK_05 RCDATA "assets/frames/remind_drink/frame_05.png"
+
+IDR_REMIND_TOILET_00 RCDATA "assets/frames/remind_toilet/frame_00.png"
+IDR_REMIND_TOILET_01 RCDATA "assets/frames/remind_toilet/frame_01.png"
+IDR_REMIND_TOILET_02 RCDATA "assets/frames/remind_toilet/frame_02.png"
+IDR_REMIND_TOILET_03 RCDATA "assets/frames/remind_toilet/frame_03.png"
+IDR_REMIND_TOILET_04 RCDATA "assets/frames/remind_toilet/frame_04.png"
+IDR_REMIND_TOILET_05 RCDATA "assets/frames/remind_toilet/frame_05.png"
+
+IDR_REMIND_MOVE_00 RCDATA "assets/frames/remind_move/frame_00.png"
+IDR_REMIND_MOVE_01 RCDATA "assets/frames/remind_move/frame_01.png"
+IDR_REMIND_MOVE_02 RCDATA "assets/frames/remind_move/frame_02.png"
+IDR_REMIND_MOVE_03 RCDATA "assets/frames/remind_move/frame_03.png"
+IDR_REMIND_MOVE_04 RCDATA "assets/frames/remind_move/frame_04.png"
+IDR_REMIND_MOVE_05 RCDATA "assets/frames/remind_move/frame_05.png"

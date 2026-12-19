@@ -6,6 +6,7 @@
 #include <cmath>
 #include <ctime>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -22,9 +23,69 @@ constexpr int kMenuPet = 4002;
 constexpr int kMenuSleep = 4003;
 constexpr int kMenuHide = 4004;
 constexpr int kMenuExit = 4005;
+constexpr int kMenuPauseReminders = 4006;
 constexpr int kMenuTrayToggle = 4101;
 constexpr int kMenuTrayTopmost = 4102;
 constexpr int kMenuTrayExit = 4103;
+constexpr int kMenuTrayPauseReminders = 4104;
+
+
+struct ActionSpec {
+    const wchar_t* id;
+    const wchar_t* bubble;
+    double frameSeconds;
+    double duration;
+};
+
+const ActionSpec kDances[] = {
+    {L"dance_chinese", L"Water sleeves~", 0.14, 3.0},
+    {L"dance_indian", L"Mudra rhythm!", 0.14, 3.0},
+    {L"dance_sword", L"Sword dance!", 0.14, 3.0},
+    {L"dance_gym", L"Stretch & balance!", 0.14, 3.0},
+    {L"dance_energetic", L"Feel the beat!", 0.12, 2.8},
+    {L"dance_pole", L"Pole fitness!", 0.14, 3.0},
+};
+
+const ActionSpec kEmotions[] = {
+    {L"emotion_angry", L"Hmph!", 0.18, 2.4},
+    {L"emotion_fear", L"Eek...!", 0.16, 2.4},
+    {L"emotion_cheeky", L"Hehe~", 0.18, 2.4},
+    {L"emotion_disgust", L"Yuck...", 0.18, 2.4},
+    {L"emotion_spoiled", L"Nooo~", 0.18, 2.8},
+};
+
+const ActionSpec kReminders[] = {
+    {L"remind_drink", L"Drink water!", 0.16, 3.0},
+    {L"remind_toilet", L"Restroom break!", 0.16, 3.0},
+    {L"remind_move", L"Stretch time!", 0.16, 3.0},
+};
+
+const ActionSpec* FindAction(const std::wstring& id) {
+    for (const auto& spec : kDances) {
+        if (id == spec.id) return &spec;
+    }
+    for (const auto& spec : kEmotions) {
+        if (id == spec.id) return &spec;
+    }
+    for (const auto& spec : kReminders) {
+        if (id == spec.id) return &spec;
+    }
+    return nullptr;
+}
+
+double EnvDouble(const wchar_t* name, double fallback, double low, double high) {
+    wchar_t buffer[64] = {};
+    DWORD length = GetEnvironmentVariableW(name, buffer, 63);
+    if (length == 0) {
+        return fallback;
+    }
+    wchar_t* end = nullptr;
+    double value = wcstod(buffer, &end);
+    if (end == buffer || !std::isfinite(value)) {
+        return fallback;
+    }
+    return std::max(low, std::min(high, value));
+}
 
 constexpr int kLogicalWidth = 180;
 constexpr int kLogicalHeight = 180;
@@ -110,6 +171,17 @@ bool PetWindow::Create(HINSTANCE instance, const std::wstring& exeDir) {
     hunger_ = Clamp01To100(hunger_);
     energy_ = Clamp01To100(energy_);
     mood_ = Clamp01To100(mood_);
+    remindersPaused_ = loaded ? save_.remindersPaused : false;
+    reminderInterval_ = EnvDouble(L"DESKTOY_REMIND_SECONDS", 900.0, 5.0, 7200.0);
+    reminderTimer_ = reminderInterval_;
+    idleThreshold_ = EnvDouble(L"DESKTOY_IDLE_SECONDS", 300.0, 5.0, 3600.0);
+
+    wchar_t testAction[64] = {};
+    if (GetEnvironmentVariableW(L"DESKTOY_TEST_ACTION", testAction, 63) > 0) {
+        testAction_ = testAction;
+        testActionTimer_ = 2.5;
+    }
+    lastInteraction_ = std::chrono::steady_clock::now();
     bubble_.clear();
 
     WNDCLASSEXW wc{};
@@ -205,6 +277,7 @@ LRESULT PetWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             if (!visible_) {
                 return 0;
             }
+            TouchInteraction();
             SetCapture(hwnd_);
             dragging_ = false;
             GetCursorPos(&dragStart_);
@@ -215,6 +288,7 @@ LRESULT PetWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             if (GetCapture() != hwnd_) {
                 return 0;
             }
+            TouchInteraction();
             POINT point{};
             GetCursorPos(&point);
             int dx = point.x - dragStart_.x;
@@ -232,6 +306,7 @@ LRESULT PetWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
         case WM_LBUTTONUP: {
+            TouchInteraction();
             bool wasDragging = dragging_;
             if (GetCapture() == hwnd_) {
                 ReleaseCapture();
@@ -248,6 +323,7 @@ LRESULT PetWindow::HandleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
         case WM_RBUTTONUP:
+            TouchInteraction();
             ShowPetMenu();
             return 0;
         case WM_TIMER:
@@ -476,6 +552,27 @@ void PetWindow::ApplyDecay(double dt) {
 void PetWindow::UpdateBehavior(double dt) {
     behaviorTimer_ -= dt;
 
+    if (testActionTimer_ > 0.0) {
+        testActionTimer_ -= dt;
+        if (testActionTimer_ <= 0.0) {
+            const ActionSpec* spec = FindAction(testAction_);
+            testAction_.clear();
+            if (spec) {
+                PlaySpecial(spec->id, spec->bubble, spec->frameSeconds, spec->duration);
+            }
+        }
+    }
+
+    if (anim_ == AnimState::Special) {
+        specialTimer_ -= dt;
+        if (specialTimer_ <= 0.0) {
+            SetAnim(AnimState::Idle);
+            behaviorTimer_ = RandomRange(3.0, 6.0);
+            lastInteraction_ = std::chrono::steady_clock::now();
+        }
+        return;
+    }
+
     if (anim_ == AnimState::Pet) {
         reactionTimer_ -= dt;
         if (reactionTimer_ <= 0.0) {
@@ -489,6 +586,7 @@ void PetWindow::UpdateBehavior(double dt) {
         if (energy_ >= 95.0) {
             SetAnim(AnimState::Idle);
             behaviorTimer_ = 4.0;
+            lastInteraction_ = std::chrono::steady_clock::now();
             Say(L"Morning!");
         }
         return;
@@ -500,6 +598,10 @@ void PetWindow::UpdateBehavior(double dt) {
         return;
     }
 
+    if (UpdateReminders(dt)) {
+        return;
+    }
+
     if (anim_ == AnimState::Walk) {
         if (MoveWalk(dt)) {
             SetAnim(AnimState::Idle);
@@ -508,9 +610,98 @@ void PetWindow::UpdateBehavior(double dt) {
         return;
     }
 
+    if (MaybePlayIdleAction()) {
+        return;
+    }
+
     if (behaviorTimer_ <= 0.0) {
         BeginWalk();
     }
+}
+
+void PetWindow::TouchInteraction() {
+    lastInteraction_ = std::chrono::steady_clock::now();
+}
+
+bool PetWindow::PlaySpecial(const std::wstring& id, const wchar_t* bubble, double frameSeconds,
+                            double duration) {
+    if (id.empty() || !assets_.hasAction(id)) {
+        return false;
+    }
+    specialId_ = id;
+    anim_ = AnimState::Special;
+    frame_ = 0;
+    frameClock_ = 0.0;
+    specialTimer_ = std::max(0.5, duration);
+    specialFrameSeconds_ = std::max(0.05, frameSeconds);
+    util::Log(util::Format(L"action: %s", id.c_str()));
+    Say(bubble, specialTimer_ + 0.4);
+    return true;
+}
+
+bool PetWindow::MaybePlayIdleAction() {
+    if (anim_ != AnimState::Idle) {
+        return false;
+    }
+    auto now = std::chrono::steady_clock::now();
+    double idleSeconds =
+        std::chrono::duration<double>(now - lastInteraction_).count();
+    if (idleSeconds < idleThreshold_) {
+        return false;
+    }
+
+    const int danceCount = static_cast<int>(sizeof(kDances) / sizeof(kDances[0]));
+    const int emotionCount = static_cast<int>(sizeof(kEmotions) / sizeof(kEmotions[0]));
+    std::uniform_int_distribution<int> pick(0, danceCount + emotionCount - 1);
+    int index = pick(rng_);
+    const ActionSpec& spec = index < danceCount ? kDances[index] : kEmotions[index - danceCount];
+    if (PlaySpecial(spec.id, spec.bubble, spec.frameSeconds, spec.duration)) {
+        lastInteraction_ = now;
+        return true;
+    }
+    return false;
+}
+
+bool PetWindow::IsNightNow() const {
+    SYSTEMTIME local{};
+    GetLocalTime(&local);
+    return local.wHour >= 23 || local.wHour < 7;
+}
+
+bool PetWindow::UpdateReminders(double dt) {
+    if (remindersPaused_) {
+        return false;
+    }
+    reminderTimer_ -= dt;
+    if (reminderTimer_ > 0.0) {
+        return false;
+    }
+    if (IsNightNow()) {
+        reminderTimer_ = 300.0;
+        return false;
+    }
+    if (!visible_ || dragging_ || anim_ == AnimState::Sleep || anim_ == AnimState::Special ||
+        anim_ == AnimState::Pet) {
+        return false;
+    }
+
+    const int count = static_cast<int>(sizeof(kReminders) / sizeof(kReminders[0]));
+    const ActionSpec& spec = kReminders[reminderIndex_ % count];
+    if (PlaySpecial(spec.id, spec.bubble, spec.frameSeconds, spec.duration)) {
+        reminderIndex_ = (reminderIndex_ + 1) % count;
+        reminderTimer_ = reminderInterval_;
+        return true;
+    }
+    return false;
+}
+
+void PetWindow::ToggleReminders() {
+    remindersPaused_ = !remindersPaused_;
+    if (!remindersPaused_) {
+        reminderTimer_ = reminderInterval_;
+    }
+    Say(remindersPaused_ ? L"Reminders paused" : L"Reminders on");
+    SaveNow();
 }
 
 void PetWindow::AdvanceFrames(double dt) {
@@ -525,6 +716,8 @@ void PetWindow::AdvanceFrames(double dt) {
         duration = 0.45;
     } else if (anim_ == AnimState::Pet) {
         duration = 0.12;
+    } else if (anim_ == AnimState::Special) {
+        duration = specialFrameSeconds_;
     }
     int count = static_cast<int>(frames.frames.size());
     frameClock_ += dt;
@@ -613,6 +806,9 @@ const FrameSet& PetWindow::FramesFor(AnimState state) const {
     if (state == AnimState::Pet && !assets_.pet().empty()) {
         return assets_.pet();
     }
+    if (state == AnimState::Special) {
+        return assets_.action(specialId_);
+    }
     return assets_.idle();
 }
 
@@ -675,6 +871,8 @@ void PetWindow::ShowPetMenu() {
     AppendMenuW(menu, MF_STRING, kMenuFeed, L"喂食");
     AppendMenuW(menu, MF_STRING, kMenuPet, L"抚摸");
     AppendMenuW(menu, MF_STRING, kMenuSleep, anim_ == AnimState::Sleep ? L"叫醒" : L"哄睡");
+    AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuPauseReminders,
+                L"暂停提醒");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -699,6 +897,8 @@ void PetWindow::ShowTrayMenu() {
     }
     AppendMenuW(menu, MF_STRING, kMenuTrayToggle, visible_ ? L"隐藏宠物" : L"显示宠物");
     AppendMenuW(menu, MF_STRING | (topmost_ ? MF_CHECKED : 0), kMenuTrayTopmost, L"总在最前");
+    AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuTrayPauseReminders,
+                L"暂停提醒");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, kMenuTrayExit, L"退出");
 
@@ -714,6 +914,9 @@ void PetWindow::ShowTrayMenu() {
 }
 
 void PetWindow::HandleCommand(int command) {
+    if (command) {
+        TouchInteraction();
+    }
     switch (command) {
         case kMenuFeed:
             Feed();
@@ -723,6 +926,10 @@ void PetWindow::HandleCommand(int command) {
             break;
         case kMenuSleep:
             ToggleSleep();
+            break;
+        case kMenuPauseReminders:
+        case kMenuTrayPauseReminders:
+            ToggleReminders();
             break;
         case kMenuHide:
         case kMenuTrayToggle:
@@ -743,6 +950,7 @@ void PetWindow::HandleCommand(int command) {
 void PetWindow::ToggleVisible() {
     visible_ = !visible_;
     if (visible_) {
+        lastInteraction_ = std::chrono::steady_clock::now();
         ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
         SetWindowPos(hwnd_, topmost_ ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -793,6 +1001,7 @@ void PetWindow::SaveNow() {
     save_.anim = anim_ == AnimState::Walk ? L"walk" : anim_ == AnimState::Sleep ? L"sleep" : L"idle";
     save_.topmost = topmost_;
     save_.visible = visible_;
+    save_.remindersPaused = remindersPaused_;
     if (hwnd_ && IsWindow(hwnd_)) {
         RECT rect{};
         GetWindowRect(hwnd_, &rect);

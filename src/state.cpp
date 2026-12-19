@@ -124,6 +124,7 @@ bool Load(const std::wstring& path, PetSave& save) {
 
         getBool(text, "topmost", save.topmost);
         getBool(text, "visible", save.visible);
+        getBool(text, "remindersPaused", save.remindersPaused);
         getString(text, "state", save.anim);
         return true;
     } catch (...) {
@@ -139,10 +140,10 @@ bool Save(const std::wstring& path, const PetSave& input) {
         temp += L".tmp";
 
         const PetStats& stats = input.stats;
-        char buffer[512];
+        char buffer[640];
         std::snprintf(buffer, sizeof(buffer),
                       "{\n"
-                      "  \"version\": 1,\n"
+                      "  \"version\": 2,\n"
                       "  \"hunger\": %.2f,\n"
                       "  \"energy\": %.2f,\n"
                       "  \"mood\": %.2f,\n"
@@ -151,12 +152,14 @@ bool Save(const std::wstring& path, const PetSave& input) {
                       "  \"y\": %d,\n"
                       "  \"topmost\": %s,\n"
                       "  \"visible\": %s,\n"
+                      "  \"remindersPaused\": %s,\n"
                       "  \"lastSaved\": %lld\n"
                       "}\n",
                       stats.hunger, stats.energy, stats.mood,
                       input.anim == L"walk" ? "walk" : input.anim == L"sleep" ? "sleep" : "idle",
                       input.x, input.y, input.topmost ? "true" : "false",
-                      input.visible ? "true" : "false", input.lastSaved);
+                      input.visible ? "true" : "false",
+                      input.remindersPaused ? "true" : "false", input.lastSaved);
 
         {
             std::ofstream out(temp, std::ios::binary | std::ios::trunc);
