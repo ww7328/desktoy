@@ -624,7 +624,7 @@ void PetWindow::Pet() {
         SetAnim(AnimState::Pet);
     }
     reactionTimer_ = 1.4;
-    Say(L"Hehe~");
+    Say(L"Fufu~");
     mood_ = Clamp01To100(mood_ + 9.0);
     energy_ = Clamp01To100(energy_ + 0.5);
     behaviorTimer_ = std::max(behaviorTimer_, 4.0);

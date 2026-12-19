@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="${VERSION:-0.2.0}"
+VERSION="${VERSION:-0.3.0}"
 EXE="$ROOT/build/DeskToy.exe"
 STAGE="$ROOT/dist/DeskToy-${VERSION}-win64"
 ZIP="$ROOT/dist/DeskToy-${VERSION}-win64.zip"

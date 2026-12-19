@@ -25,22 +25,22 @@ ROOT = Path(__file__).resolve().parent.parent
 FRAME = 128
 SS = 4
 
-HAIR = (122, 78, 55)
-HAIR_DARK = (91, 56, 40)
-HAIR_LIGHT = (158, 111, 81)
-SKIN = (255, 224, 204)
-SKIN_SHADE = (243, 195, 174)
-DRESS = (58, 78, 104)
-DRESS_DARK = (43, 59, 80)
-APRON = (255, 250, 242)
-APRON_SHADE = (230, 219, 205)
-RIBBON = (214, 112, 132)
-RIBBON_DARK = (177, 82, 103)
-EYE = (58, 44, 38)
-BLUSH = (246, 150, 158)
-SHOE = (72, 49, 41)
-SOCK = (252, 248, 240)
-
+HAIR = (96, 66, 50)
+HAIR_DARK = (71, 47, 37)
+HAIR_LIGHT = (130, 94, 72)
+SKIN = (242, 206, 184)
+SKIN_SHADE = (225, 179, 157)
+DRESS = (47, 66, 88)
+DRESS_DARK = (34, 49, 66)
+APRON = (247, 241, 230)
+APRON_SHADE = (214, 202, 186)
+RIBBON = (126, 59, 74)
+RIBBON_DARK = (96, 42, 53)
+EYE = (55, 42, 36)
+BLUSH = (232, 142, 142)
+SHOE = (56, 41, 36)
+GLOVE = (239, 233, 223)
+GLOVE_LINE = (199, 187, 172)
 
 class Canvas:
     """Straight-alpha RGBA float canvas with a few vector primitives."""
@@ -194,19 +194,10 @@ def qbez(p0, p1, p2, t):
 
 
 def draw_z(c, x, y, size, alpha):
-    w = max(1.2, size * 0.28)
-    c.line(x, y, x + size, y, w, (142, 142, 204), alpha)
-    c.line(x + size, y, x, y + size, w, (142, 142, 204), alpha)
-    c.line(x, y + size, x + size, y + size, w, (142, 142, 204), alpha)
-
-
-def draw_heart(c, cx, cy, size, alpha=235):
-    color = RIBBON
-    c.circle(cx - size * 0.34, cy - size * 0.16, size * 0.42, color, alpha)
-    c.circle(cx + size * 0.34, cy - size * 0.16, size * 0.42, color, alpha)
-    c.triangle((cx - size * 0.72, cy - size * 0.02),
-               (cx + size * 0.72, cy - size * 0.02),
-               (cx, cy + size * 0.82), color, alpha)
+    w = max(0.8, size * 0.24)
+    c.line(x, y, x + size, y, w, (138, 138, 196), alpha)
+    c.line(x + size, y, x, y + size, w, (138, 138, 196), alpha)
+    c.line(x, y + size, x + size, y + size, w, (138, 138, 196), alpha)
 
 
 def draw_bow(c, cx, cy, size, color, dark):
@@ -219,215 +210,197 @@ def draw_bow(c, cx, cy, size, color, dark):
     c.circle(cx, cy, size * 0.38, dark, 255)
 
 
-def draw_tails(c, hx, hy, sway, sleeping=False):
-    for side in (-1, 1):
-        if sleeping:
-            base = (64 + side * 27 + hx * 0.4, 58 + hy * 0.4)
-            ctrl = (64 + side * 54 + sway * side, 90)
-            end = (64 + side * 44 + sway * side * 1.5, 111)
-        else:
-            base = (34 + side * 0 + hx * 0.5 if side < 0 else 94 + hx * 0.5, 41 + hy * 0.5)
-            ctrl = (64 + side * 52 + sway * side, 68 + hy * 0.3)
-            end = (64 + side * 41 + sway * side * 1.4, 103)
-        pts = [qbez(base, ctrl, end, i / 10.0) for i in range(11)]
-        radii = [7.0, 6.8, 6.4, 6.0, 5.5, 5.0, 4.6, 4.2, 3.8, 3.5, 3.2]
-        for p, r in zip(pts, radii):
-            c.circle(p[0], p[1], r + 1.4, HAIR_DARK)
-        for p, r in zip(pts, radii):
-            c.circle(p[0], p[1], r, HAIR)
-        for i in range(2, 6):
-            c.circle(pts[i][0] - side * 1.2, pts[i][1], 1.8, HAIR_LIGHT, 150)
-
-
-def draw_tail_ribbons(c, hx, hy):
-    draw_bow(c, 34 + hx * 0.5, 41 + hy * 0.5, 3.6, RIBBON, RIBBON_DARK)
-    draw_bow(c, 94 + hx * 0.5, 41 + hy * 0.5, 3.6, RIBBON, RIBBON_DARK)
-
-
-def draw_back_hair(c, hx, hy, sleeping=False):
-    cy = 48 + hy
-    c.ellipse(64 + hx * 0.55, cy, 31, 30, HAIR_DARK)
-    c.ellipse(64 + hx * 0.55, cy - 0.8, 29.6, 28.4, HAIR)
-    if sleeping:
-        c.ellipse(49 + hx * 0.55, cy + 9, 10, 11, HAIR_DARK)
-        c.ellipse(49 + hx * 0.55, cy + 9, 8.4, 9.4, HAIR)
-        c.ellipse(79 + hx * 0.55, cy + 9, 10, 11, HAIR_DARK)
-        c.ellipse(79 + hx * 0.55, cy + 9, 8.4, 9.4, HAIR)
-
-
-def draw_face(c, hx, hy, expr, blush_extra=0, tilt=0):
-    """Head, bangs, headdress and face.  Coordinates are in 128-space."""
+def draw_head(c, hx, hy, expr="open", blush_alpha=55):
+    """Adult, rounded head with low side locks, bangs and a maid headdress."""
     cx = 64 + hx
-    cy = 54 + hy
-    # Side locks framing the face.
-    c.ellipse(cx - 26, cy + 1, 7.2, 15.5, HAIR_DARK)
-    c.ellipse(cx - 26, cy + 0.5, 5.8, 14.0, HAIR)
-    c.ellipse(cx + 26, cy + 1, 7.2, 15.5, HAIR_DARK)
-    c.ellipse(cx + 26, cy + 0.5, 5.8, 14.0, HAIR)
+    cy = 26 + hy
 
-    # Face.
-    c.ellipse(cx, cy, 23, 21.5, SKIN)
-    c.ellipse(cx, cy + 10, 17, 9, SKIN_SHADE, 70)
+    # Hair mass and a soft nape.
+    c.ellipse(cx, cy - 0.8, 8.2, 8.6, HAIR_DARK)
+    c.ellipse(cx, cy - 1.0, 7.4, 8.0, HAIR)
+    c.ellipse(cx, cy + 5.4, 6.3, 4.3, HAIR_DARK)
+    c.ellipse(cx, cy + 5.1, 5.7, 3.8, HAIR)
 
-    # Fringe / bangs.
-    tufts = [
-        ((38, 39), (50, 34), (47, 49)),
-        ((46, 35), (59, 32), (55, 50)),
-        ((54, 33), (67, 32), (63, 51)),
-        ((65, 32), (77, 33), (73, 50)),
-        ((73, 34), (85, 39), (80, 49)),
-    ]
-    for i, (p0, p1, p2) in enumerate(tufts):
-        color = HAIR_LIGHT if i == 2 else HAIR
-        c.triangle((p0[0] + hx, p0[1] + hy), (p1[0] + hx, p1[1] + hy),
-                   (p2[0] + hx, p2[1] + hy), color, 255)
-    c.polyline([(43 + hx, 33 + hy), (52 + hx, 29 + hy), (61 + hx, 28 + hy)],
-               1.6, HAIR_LIGHT, 110)
-
-    # Maid headdress: white frilled band + rose ribbon.
-    band = [(41, 34), (47, 28), (55, 24), (64, 23), (73, 24), (81, 28), (87, 34)]
-    c.polyline([(x + hx, y + hy) for x, y in band], 5.4, APRON, 255)
-    for x, y in [(42, 31), (49, 25), (57, 22), (64, 21), (71, 22), (79, 25), (86, 31)]:
-        c.circle(x + hx, y + hy, 3.1, APRON, 255)
-    draw_bow(c, cx, 23 + hy, 3.7, RIBBON, RIBBON_DARK)
-
-    # Blush.
-    blush_alpha = min(220, 92 + blush_extra)
-    rx = 5.2 + blush_extra * 0.015
-    c.ellipse(cx - 21, cy + 9, rx, 3.0, BLUSH, blush_alpha)
-    c.ellipse(cx + 21, cy + 9, rx, 3.0, BLUSH, blush_alpha)
-
-    eye_dx = tilt
+    # Side locks over the shoulders.
     for side in (-1, 1):
-        ex = cx + side * 11 + eye_dx
-        ey = cy + 2
+        c.ellipse(cx + side * 8.0, cy + 5.2, 2.8, 7.6, HAIR_DARK)
+        c.ellipse(cx + side * 8.0, cy + 4.9, 2.1, 6.9, HAIR)
+
+    # Rounded face.
+    c.ellipse(cx, cy + 0.5, 6.4, 6.9, SKIN)
+    c.ellipse(cx, cy + 3.6, 4.6, 2.2, SKIN_SHADE, 55)
+
+    # Side-swept fringe.
+    c.polygon([(cx - 6.5, cy - 5.5), (cx - 1.9, cy - 7.4),
+               (cx + 4.4, cy - 6.9), (cx + 6.3, cy - 4.4),
+               (cx + 3.1, cy - 5.1), (cx + 0.2, cy - 3.1),
+               (cx - 3.1, cy - 4.2), (cx - 6.2, cy - 2.9)], HAIR)
+    c.polyline([(cx - 5.2, cy - 6.4), (cx - 1.4, cy - 7.7),
+                (cx + 3.1, cy - 7.0)], 0.6, HAIR_LIGHT, 115)
+
+    # Frilled headdress.
+    band = [(cx - 8.2, cy - 5.5), (cx - 4.8, cy - 7.7), (cx, cy - 8.5),
+            (cx + 4.8, cy - 7.7), (cx + 8.2, cy - 5.5)]
+    c.polyline(band, 2.6, APRON, 255)
+    for ox, oy in [(-8.1, -6.1), (-5.0, -8.1), (-1.6, -8.8),
+                   (1.6, -8.8), (5.0, -8.1), (8.1, -6.1)]:
+        c.circle(cx + ox, cy + oy, 1.55, APRON, 255)
+    draw_bow(c, cx, cy - 8.7, 1.7, RIBBON, RIBBON_DARK)
+
+    # Brows.
+    for side in (-1, 1):
+        ex = cx + side * 3.3
+        c.line(ex - 1.1, cy - 2.0, ex + 1.1, cy - 2.3, 0.4, HAIR_DARK, 160)
+
+    # Eyes (small and calm, suitable for an adult face).
+    eye_y = cy + 1.0
+    for side in (-1, 1):
+        ex = cx + side * 3.3
         if expr == "open":
-            c.ellipse(ex, ey, 4.1, 5.4, EYE)
-            c.circle(ex - 1.2, ey - 1.8, 1.45, (255, 255, 255), 245)
-            c.circle(ex + 1.1, ey + 1.6, 0.7, (255, 255, 255), 150)
-            c.line(ex + side * 3.2, ey - 4.4, ex + side * 5.0, ey - 3.0, 1.2, EYE, 220)
-        elif expr == "happy":
-            c.polyline([(ex - 4.4, ey + 1.4), (ex, ey - 2.4), (ex + 4.4, ey + 1.4)],
-                       2.2, EYE, 255)
+            c.ellipse(ex, eye_y, 1.15, 1.55, EYE)
+            c.circle(ex - 0.4, eye_y - 0.55, 0.38, (255, 255, 255), 235)
+            c.line(ex + side * 1.25, eye_y - 1.25, ex + side * 1.8, eye_y - 0.9,
+                   0.45, EYE, 200)
+        elif expr == "down":
+            c.ellipse(ex, eye_y + 0.3, 1.0, 1.05, EYE)
+            c.line(ex - 1.3, eye_y - 0.5, ex + 1.3, eye_y - 0.65, 0.65, EYE, 230)
         elif expr == "sleep":
-            c.polyline([(ex - 4.4, ey), (ex, ey + 2.4), (ex + 4.4, ey)],
-                       1.9, EYE, 255)
+            c.polyline([(ex - 1.1, eye_y), (ex, eye_y + 0.65),
+                        (ex + 1.1, eye_y)], 0.7, EYE, 230)
         else:  # blink
-            c.polyline([(ex - 4.4, ey), (ex, ey + 1.8), (ex + 4.4, ey)],
-                       2.0, EYE, 255)
+            c.polyline([(ex - 1.1, eye_y), (ex, eye_y + 0.4),
+                        (ex + 1.1, eye_y)], 0.75, EYE, 230)
 
-    # Nose + mouth.
-    c.circle(cx, cy + 7.5, 0.9, SKIN_SHADE, 190)
-    if expr == "happy":
-        c.ellipse(cx, cy + 11.0, 2.6, 2.0, (150, 82, 88), 235)
-    elif expr == "sleep":
-        c.polyline([(cx - 2.2, cy + 11), (cx, cy + 11.8), (cx + 2.2, cy + 11)],
-                   1.4, EYE, 210)
+    # Nose and a restrained smile.
+    c.line(cx, cy + 2.5, cx - 0.3, cy + 3.1, 0.4, SKIN_SHADE, 180)
+    if expr == "sleep":
+        c.polyline([(cx - 0.95, cy + 4.4), (cx, cy + 4.65),
+                    (cx + 0.95, cy + 4.4)], 0.6, (145, 88, 92), 220)
+    elif expr == "down":
+        c.polyline([(cx - 1.0, cy + 4.4), (cx, cy + 4.85),
+                    (cx + 1.0, cy + 4.4)], 0.65, (145, 88, 92), 225)
     else:
-        c.polyline([(cx - 2.8, cy + 10.4), (cx, cy + 12.2), (cx + 2.8, cy + 10.4)],
-                   1.5, EYE, 210)
+        c.polyline([(cx - 1.3, cy + 4.3), (cx, cy + 4.8),
+                    (cx + 1.3, cy + 4.3)], 0.6, (150, 92, 96), 210)
+
+    # Soft blush.
+    c.ellipse(cx - 4.2, cy + 3.6, 1.9, 0.9, BLUSH, blush_alpha)
+    c.ellipse(cx + 4.2, cy + 3.6, 1.9, 0.9, BLUSH, blush_alpha)
 
 
-def draw_legs(c, dx, dy, leg_l, leg_r):
+def draw_glove(c, x, y, r):
+    c.circle(x, y, r + 0.45, GLOVE_LINE)
+    c.circle(x, y, r, GLOVE)
+    c.line(x - r * 0.55, y - r * 0.2, x + r * 0.35, y - r * 0.05,
+           0.35, GLOVE_LINE, 150)
+
+
+def draw_glove_cuff(c, x, y):
+    c.ellipse(x, y, 2.7, 1.8, GLOVE_LINE)
+    c.ellipse(x, y, 2.4, 1.55, GLOVE)
+    c.circle(x + 0.9, y - 0.15, 0.34, RIBBON, 190)
+
+
+def draw_shoes(c, dx, dy, leg_l, leg_r):
     for side, lift in ((-1, leg_l), (1, leg_r)):
-        x = 64 + dx + side * 10
-        top = 103 + dy
-        bottom = 114 + dy - lift
-        c.line(x, top, x, bottom, 9.6, (220, 203, 190))
-        c.line(x, top, x, bottom, 7.4, SOCK)
-        c.line(x - 3.6, bottom - 7, x + 3.6, bottom - 7, 1.2, (225, 214, 203), 200)
-        c.ellipse(x, bottom + 2.2, 7.0, 4.2, SHOE)
-        c.line(x - 5.2, bottom, x + 5.2, bottom, 1.1, (105, 70, 58), 170)
+        x = 64 + dx + side * 7.0
+        c.ellipse(x, 119.8 + dy - lift, 4.4, 2.2, SHOE)
+        c.ellipse(x - 1.0, 119.0 + dy - lift, 1.9, 0.8, (93, 68, 58), 120)
 
 
-def draw_standing_body(c, dx, dy, leg_l, leg_r, hands_up=False):
-    # Legs and shoes sit behind the skirt.
-    draw_legs(c, dx, dy, leg_l, leg_r)
+def draw_standing_body(c, dx, dy, leg_l, leg_r):
+    draw_shoes(c, dx, dy, leg_l, leg_r)
 
-    # Skirt.
-    c.polygon([(45 + dx, 86 + dy), (83 + dx, 86 + dy),
-               (95 + dx, 109 + dy), (33 + dx, 109 + dy)], DRESS_DARK)
-    c.polygon([(48 + dx, 87 + dy), (80 + dx, 87 + dy),
-               (91 + dx, 107 + dy), (37 + dx, 107 + dy)], DRESS)
-    for i in range(11):
-        c.circle(36 + i * 5.4 + dx, 108.5 + dy, 3.0, APRON, 255)
+    # Long, softly flared skirt.
+    c.polygon([(54 + dx, 60 + dy), (74 + dx, 60 + dy),
+               (79 + dx, 88 + dy), (92 + dx, 116 + dy),
+               (36 + dx, 116 + dy), (49 + dx, 88 + dy)], DRESS_DARK)
+    c.polygon([(56 + dx, 62 + dy), (72 + dx, 62 + dy),
+               (77 + dx, 90 + dy), (87 + dx, 114 + dy),
+               (41 + dx, 114 + dy), (51 + dx, 90 + dy)], DRESS)
+    for x0, x1 in ((57, 53), (64, 64), (71, 75)):
+        c.line(x0 + dx, 70 + dy, x1 + dx, 113 + dy, 0.7, DRESS_DARK, 90)
+    for i in range(13):
+        c.circle(38 + i * 4.3 + dx, 115.0 + dy, 1.5, APRON, 255)
 
-    # Bodice, collar and neck.
-    c.ellipse(64 + dx, 70 + dy, 6.5, 7.0, SKIN)
-    c.polygon([(50 + dx, 72 + dy), (78 + dx, 72 + dy),
-               (83 + dx, 88 + dy), (45 + dx, 88 + dy)], DRESS)
-    c.ellipse(64 + dx, 72 + dy, 10.5, 4.6, APRON)
-    draw_bow(c, 64 + dx, 74.5 + dy, 2.9, RIBBON, RIBBON_DARK)
+    # Bodice with high, modest neckline.
+    c.polygon([(53 + dx, 40 + dy), (75 + dx, 40 + dy),
+               (78 + dx, 51 + dy), (73 + dx, 61 + dy),
+               (55 + dx, 61 + dy), (50 + dx, 51 + dy)], DRESS)
+    c.ellipse(53 + dx, 41.5 + dy, 5.0, 4.2, DRESS)
+    c.ellipse(75 + dx, 41.5 + dy, 5.0, 4.2, DRESS)
 
-    # Apron bib and skirt.
-    c.polygon([(56 + dx, 74 + dy), (72 + dx, 74 + dy),
-               (70 + dx, 87 + dy), (58 + dx, 87 + dy)], APRON)
-    c.polygon([(58 + dx, 86 + dy), (70 + dx, 86 + dy),
-               (79 + dx, 105 + dy), (49 + dx, 105 + dy)], APRON)
-    c.line(45 + dx, 87 + dy, 83 + dx, 87 + dy, 3.8, APRON)
-    c.line(58 + dx, 86 + dy, 49 + dx, 105 + dy, 1.1, APRON_SHADE, 180)
-    c.line(70 + dx, 86 + dy, 79 + dx, 105 + dy, 1.1, APRON_SHADE, 180)
-    draw_bow(c, 45 + dx, 87 + dy, 2.4, RIBBON, RIBBON_DARK)
+    # Neck, white collar, wine ribbon.
+    c.ellipse(64 + dx, 36.6 + dy, 3.1, 4.0, SKIN)
+    c.ellipse(64 + dx, 38.8 + dy, 7.0, 2.3, APRON)
+    draw_bow(c, 64 + dx, 40.0 + dy, 1.8, RIBBON, RIBBON_DARK)
 
-    # Puff sleeves and cuffs.
-    c.ellipse(42 + dx, 78 + dy, 9.0, 7.4, DRESS)
-    c.ellipse(86 + dx, 78 + dy, 9.0, 7.4, DRESS)
-    c.ellipse(43 + dx, 85 + dy, 5.4, 3.3, APRON)
-    c.ellipse(85 + dx, 85 + dy, 5.4, 3.3, APRON)
+    # Apron bib, straps and skirt panel.
+    c.polygon([(58 + dx, 43 + dy), (70 + dx, 43 + dy),
+               (71 + dx, 56 + dy), (57 + dx, 56 + dy)], APRON)
+    c.line(58 + dx, 44 + dy, 55 + dx, 39.5 + dy, 0.9, APRON, 255)
+    c.line(70 + dx, 44 + dy, 73 + dx, 39.5 + dy, 0.9, APRON, 255)
+    c.polygon([(56 + dx, 57 + dy), (72 + dx, 57 + dy),
+               (80 + dx, 112 + dy), (48 + dx, 112 + dy)], APRON)
+    c.line(55 + dx, 58 + dy, 73 + dx, 58 + dy, 2.2, APRON)
+    c.line(56 + dx, 59 + dy, 49 + dx, 111 + dy, 0.6, APRON_SHADE, 160)
+    c.line(72 + dx, 59 + dy, 79 + dx, 111 + dy, 0.6, APRON_SHADE, 160)
+    for i in range(9):
+        c.circle(50 + i * 3.5 + dx, 112 + dy, 1.15, APRON, 255)
+    draw_bow(c, 55 + dx, 58 + dy, 1.4, RIBBON, RIBBON_DARK)
 
-    if not hands_up:
-        c.line(44 + dx, 85 + dy, 56 + dx, 94 + dy, 6.0, SKIN)
-        c.line(84 + dx, 85 + dy, 72 + dx, 94 + dy, 6.0, SKIN)
-        c.circle(57 + dx, 95 + dy, 4.3, SKIN)
-        c.circle(71 + dx, 95 + dy, 4.3, SKIN)
-
-
-def draw_pet_arms(c, dx, dy):
-    c.line(44 + dx, 85 + dy, 47 + dx, 69 + dy, 6.0, SKIN)
-    c.line(84 + dx, 85 + dy, 81 + dx, 69 + dy, 6.0, SKIN)
-    c.circle(48 + dx, 71 + dy, 3.3, APRON)
-    c.circle(80 + dx, 71 + dy, 3.3, APRON)
-    c.circle(47 + dx, 64 + dy, 5.1, SKIN_SHADE)
-    c.circle(81 + dx, 64 + dy, 5.1, SKIN_SHADE)
-    c.circle(47 + dx, 64 + dy, 4.2, SKIN)
-    c.circle(81 + dx, 64 + dy, 4.2, SKIN)
-    c.circle(48 + dx, 63 + dy, 1.1, (255, 255, 255), 140)
-    c.circle(80 + dx, 63 + dy, 1.1, (255, 255, 255), 140)
+    # Long sleeves and white gloves.
+    c.ellipse(52 + dx, 43 + dy, 5.0, 4.0, DRESS)
+    c.ellipse(76 + dx, 43 + dy, 5.0, 4.0, DRESS)
+    c.line(52 + dx, 44 + dy, 55.5 + dx, 61 + dy, 5.8, DRESS)
+    c.line(76 + dx, 44 + dy, 72.5 + dx, 61 + dy, 5.8, DRESS)
+    draw_glove_cuff(c, 56 + dx, 61.8 + dy)
+    draw_glove_cuff(c, 72 + dx, 61.8 + dy)
+    draw_glove(c, 59 + dx, 65 + dy, 2.15)
+    draw_glove(c, 69 + dx, 65 + dy, 2.15)
+    draw_glove(c, 64 + dx, 66.2 + dy, 1.95)
+    c.line(59 + dx, 65.4 + dy, 64 + dx, 66.0 + dy, 0.4, GLOVE_LINE, 180)
 
 
 def draw_sleeping_body(c, breath):
-    # Shoes peeking out from under the skirt.
-    c.ellipse(50, 114, 4.4, 2.4, SHOE)
-    c.ellipse(78, 114, 4.4, 2.4, SHOE)
+    # Shoes peeking from the pooled skirt.
+    c.ellipse(48, 119.6, 4.2, 2.1, SHOE)
+    c.ellipse(80, 119.6, 4.2, 2.1, SHOE)
 
-    # Soft skirt mound.
-    c.ellipse(64, 103 + breath * 0.4, 34, 17, DRESS_DARK)
-    c.ellipse(64, 102 + breath * 0.4, 31.5, 15.4, DRESS)
-    for i in range(10):
-        x = 39 + i * 5.6
-        y = 113 + math.sin((x - 39) / 56 * math.pi) * 2.0
-        c.circle(x, y, 2.8, APRON, 255)
+    # Long skirt spread on the floor.
+    c.ellipse(64, 111.5 + breath * 0.2, 33, 8.5, DRESS_DARK)
+    c.ellipse(64, 110.4, 29.5, 7.5, DRESS)
+    for i in range(13):
+        x = 38 + i * 4.4
+        y = 115.2 + math.sin((x - 38) / 52 * math.pi) * 1.2
+        c.circle(x, y, 1.45, APRON, 255)
 
-    # Bodice and apron pooling on the lap.
-    c.ellipse(64, 88 + breath * 0.4, 18, 10.5, DRESS)
-    c.ellipse(48, 86 + breath * 0.4, 7.5, 5.2, DRESS)
-    c.ellipse(80, 86 + breath * 0.4, 7.5, 5.2, DRESS)
-    c.polygon([(55, 89), (73, 89), (84, 107), (44, 107)], APRON)
-    c.ellipse(64, 107, 20, 4.2, APRON)
-    c.line(55, 90, 45, 106, 1.1, APRON_SHADE, 170)
-    c.line(73, 90, 83, 106, 1.1, APRON_SHADE, 170)
-    draw_bow(c, 64, 90, 2.4, RIBBON, RIBBON_DARK)
+    # Torso leaning, navy yoke and apron over the lap.
+    c.ellipse(63, 72, 13.5, 8.0, DRESS)
+    c.ellipse(63, 84, 11, 14, DRESS)
+    c.polygon([(56, 72), (71, 72), (80, 113), (47, 113)], APRON)
+    c.ellipse(64, 112.5, 17, 2.8, APRON)
+    c.line(55, 72, 72, 72, 1.8, APRON)
+    draw_bow(c, 63, 73, 1.4, RIBBON, RIBBON_DARK)
+    c.line(56, 74, 48, 111, 0.6, APRON_SHADE, 160)
+    c.line(71, 74, 79, 111, 0.6, APRON_SHADE, 160)
+    c.line(63, 75, 63, 110, 0.6, APRON_SHADE, 90)
 
-    # Resting arms.
-    c.line(46, 87, 55, 97, 5.6, SKIN)
-    c.line(82, 87, 73, 97, 5.6, SKIN)
-    c.circle(56, 97, 4.0, SKIN)
-    c.circle(72, 97, 4.0, SKIN)
+    # Neck and collar.
+    c.ellipse(62, 57.5, 3.0, 3.8, SKIN)
+    c.ellipse(62, 59.8, 6.8, 2.2, APRON)
+    draw_bow(c, 62, 61.2, 1.7, RIBBON, RIBBON_DARK)
 
-    # Neck, collar, ribbon.
-    c.ellipse(62, 76, 6.0, 6.0, SKIN)
-    c.ellipse(62, 77, 9.5, 4.2, APRON)
-    draw_bow(c, 62, 79, 2.6, RIBBON, RIBBON_DARK)
+    # Resting arms and gloves.
+    c.ellipse(54, 68, 4.6, 3.6, DRESS)
+    c.ellipse(74, 68, 4.6, 3.6, DRESS)
+    c.line(55, 70, 58, 92, 4.8, DRESS)
+    c.line(73, 70, 70, 92, 4.8, DRESS)
+    draw_glove_cuff(c, 58, 92.8)
+    draw_glove_cuff(c, 70, 92.8)
+    draw_glove(c, 60, 96, 2.0)
+    draw_glove(c, 68, 96, 2.0)
+    c.line(60, 96, 68, 96, 0.4, GLOVE_LINE, 160)
 
 
 def draw_maid(c, kind, frame, frames):
@@ -435,117 +408,84 @@ def draw_maid(c, kind, frame, frames):
     breath = math.sin(t)
 
     if kind == "sleep":
-        draw_tails(c, -2, 13 + breath * 0.6, breath * 2.0, sleeping=True)
-        draw_back_hair(c, -2, 13 + breath * 0.6, sleeping=True)
         draw_sleeping_body(c, breath)
-        draw_face(c, -2, 13 + breath * 0.6, "sleep", tilt=0)
+        draw_head(c, -2.0, 20.0 + breath * 0.5, "sleep", 70)
         for i in range(3):
             prog = ((frame / float(frames)) + i / 3.0) % 1.0
-            draw_z(c, 86 + prog * 12, 42 - prog * 28,
-                   4.0 + prog * 3.0, int(210 * (1.0 - prog)))
+            draw_z(c, 82 + prog * 12, 36 - prog * 28,
+                   3.4 + prog * 2.4, int(200 * (1.0 - prog)))
         return
 
     if kind == "walk":
-        bob = abs(math.sin(t)) * 3.0
-        body_dx = math.sin(t) * 1.2
+        bob = abs(math.sin(t)) * 1.0
+        body_dx = math.sin(t) * 0.8
         body_dy = -bob
-        head_dx = body_dx * 0.4
+        head_dx = body_dx * 0.3
         head_dy = -bob
-        leg_l = max(0.0, math.sin(t)) * 4.0
-        leg_r = max(0.0, -math.sin(t)) * 4.0
-        sway = math.sin(t * 2.0) * 6.0
+        leg_l = max(0.0, math.sin(t)) * 1.8
+        leg_r = max(0.0, -math.sin(t)) * 1.8
         expr = "open"
-        blush = 0
-        hands_up = False
-        tilt = 0
+        blush = 55
     elif kind == "pet":
-        body_dx = math.sin(t) * 1.6
-        body_dy = math.sin(t * 2.0) * 0.8
-        head_dx = math.sin(t + 0.7) * 2.2
-        head_dy = math.sin(t * 2.0 + 0.4) * 1.0
+        body_dx = math.sin(t) * 0.6
+        body_dy = math.sin(t * 2.0) * 0.3
+        head_dx = -0.7 + math.sin(t + 0.6) * 0.3
+        head_dy = 3.0 + math.sin(t * 2.0) * 0.15
         leg_l = leg_r = 0.0
-        sway = math.sin(t * 2.0) * 5.0
-        expr = "happy"
-        blush = 90
-        hands_up = True
-        tilt = 0
+        expr = "down"
+        blush = 130
     else:
         body_dx = 0.0
-        body_dy = breath * 0.8
-        head_dx = breath * 0.5
-        head_dy = breath * 1.5
+        body_dy = breath * 0.25
+        head_dx = breath * 0.2
+        head_dy = breath * 0.5
         leg_l = leg_r = 0.0
-        sway = breath * 5.0
         expr = "blink" if frame in (6, 7) else "open"
-        blush = 0
-        hands_up = False
-        tilt = math.sin(t * 0.5) * 1.2
+        blush = 55
 
-    # Shadow.
-    c.ellipse(64 + body_dx * 0.4, 120, 28, 4.4, (20, 15, 10), 55)
-
-    draw_tails(c, head_dx, head_dy, sway)
-    draw_back_hair(c, head_dx, head_dy)
-    draw_standing_body(c, body_dx, body_dy, leg_l, leg_r, hands_up)
-    draw_face(c, head_dx, head_dy, expr, blush, tilt)
-    draw_tail_ribbons(c, head_dx, head_dy)
-
-    if hands_up:
-        draw_pet_arms(c, body_dx, body_dy)
-        for i in range(3):
-            prog = ((frame / float(frames)) + i / 3.0) % 1.0
-            side = -1 if i % 2 == 0 else 1
-            hx = 64 + side * (20 + i * 4) + math.sin(t + i) * 2
-            hy = 40 - prog * 22
-            draw_heart(c, hx, hy, 4.2 + prog * 2.2, int(220 * (1.0 - prog)))
-            c.circle(hx + side * 8, hy + 3, 0.9, (255, 255, 255), 170)
+    c.ellipse(64 + body_dx * 0.3, 119.8, 21, 2.2, (20, 15, 10), 50)
+    draw_standing_body(c, body_dx, body_dy, leg_l, leg_r)
+    draw_head(c, head_dx, head_dy, expr, blush)
 
 
 def draw_maid_icon(size=32):
-    c = Canvas(size * 8)
-    s = size * 8 / 32.0
+    c = Canvas(size * 8, size / 4.0)
 
-    def P(v):
-        return v * s
+    # Hair and side locks.
+    c.ellipse(16, 12.5, 7.4, 7.9, HAIR_DARK)
+    c.ellipse(16, 12.3, 6.6, 7.2, HAIR)
+    c.ellipse(8.8, 19.5, 2.3, 6.2, HAIR_DARK)
+    c.ellipse(23.2, 19.5, 2.3, 6.2, HAIR_DARK)
+    c.ellipse(8.8, 19.3, 1.8, 5.7, HAIR)
+    c.ellipse(23.2, 19.3, 1.8, 5.7, HAIR)
 
-    # Twin tails.
-    c.ellipse(P(6.5), P(18), P(4.2), P(8.0), HAIR_DARK)
-    c.ellipse(P(25.5), P(18), P(4.2), P(8.0), HAIR_DARK)
-    c.ellipse(P(6.5), P(18), P(3.2), P(7.0), HAIR)
-    c.ellipse(P(25.5), P(18), P(3.2), P(7.0), HAIR)
-
-    # Hair + face.
-    c.circle(P(16), P(15), P(12.4), HAIR_DARK)
-    c.circle(P(16), P(15), P(11.4), HAIR)
-    c.ellipse(P(16), P(18), P(9.0), P(8.4), SKIN)
-
-    # Fringe.
-    c.triangle((P(7), P(13)), (P(12), P(10)), (P(10), P(20)), HAIR)
-    c.triangle((P(11), P(10)), (P(17), P(9)), (P(15), P(21)), HAIR)
-    c.triangle((P(16), P(9)), (P(22), P(10)), (P(20), P(21)), HAIR)
-    c.triangle((P(21), P(10)), (P(26), P(14)), (P(24), P(20)), HAIR)
+    # Face.
+    c.ellipse(16, 14.3, 5.6, 6.1, SKIN)
+    c.polygon([(10.4, 9.0), (13.4, 7.6), (17.2, 7.8), (21.4, 9.2),
+               (19.2, 11.4), (16.0, 10.4), (12.6, 11.4)], HAIR)
 
     # Headdress.
-    c.polyline([(P(7), P(9)), (P(11), P(5.5)), (P(16), P(4.5)),
-                (P(21), P(5.5)), (P(25), P(9))], P(1.8), APRON)
-    for x, y in [(8, 7), (12, 4.5), (16, 3.5), (20, 4.5), (24, 7)]:
-        c.circle(P(x), P(y), P(1.3), APRON)
-    draw_bow(c, P(16), P(5.0), P(1.6), RIBBON, RIBBON_DARK)
+    c.polyline([(9.2, 8.0), (12.4, 5.8), (16, 5.0), (19.6, 5.8), (22.8, 8.0)],
+               1.9, APRON)
+    for x, y in [(9.8, 7.2), (13.0, 5.2), (16, 4.4), (19.0, 5.2), (22.2, 7.2)]:
+        c.circle(x, y, 1.0, APRON)
+    draw_bow(c, 16, 4.6, 1.3, RIBBON, RIBBON_DARK)
 
     # Face details.
-    c.ellipse(P(12), P(17.5), P(1.5), P(1.9), EYE)
-    c.ellipse(P(20), P(17.5), P(1.5), P(1.9), EYE)
-    c.circle(P(11.5), P(16.8), P(0.5), (255, 255, 255), 240)
-    c.circle(P(19.5), P(16.8), P(0.5), (255, 255, 255), 240)
-    c.ellipse(P(8.5), P(20.5), P(2.0), P(1.1), BLUSH, 120)
-    c.ellipse(P(23.5), P(20.5), P(2.0), P(1.1), BLUSH, 120)
-    c.polyline([(P(14.5), P(21.0)), (P(16), P(22.2)), (P(17.5), P(21.0))],
-               P(0.6), EYE, 220)
+    c.ellipse(13.4, 14.6, 1.0, 1.35, EYE)
+    c.ellipse(18.6, 14.6, 1.0, 1.35, EYE)
+    c.circle(13.1, 14.1, 0.35, (255, 255, 255), 230)
+    c.circle(18.3, 14.1, 0.35, (255, 255, 255), 230)
+    c.ellipse(11.1, 17.0, 1.4, 0.7, BLUSH, 85)
+    c.ellipse(20.9, 17.0, 1.4, 0.7, BLUSH, 85)
+    c.polyline([(14.7, 18.1), (16, 18.6), (17.3, 18.1)], 0.45, (150, 92, 96), 220)
 
-    # Collar and dress.
-    c.ellipse(P(16), P(26.5), P(5.0), P(2.2), APRON)
-    c.polygon([(P(11), P(27)), (P(21), P(27)), (P(24), P(31)), (P(8), P(31))], DRESS_DARK)
-    draw_bow(c, P(16), P(27.5), P(1.4), RIBBON, RIBBON_DARK)
+    # Neck, collar, dress and apron.
+    c.ellipse(16, 21.0, 2.4, 2.6, SKIN)
+    c.ellipse(16, 22.2, 5.4, 1.6, APRON)
+    c.polygon([(10.5, 23.2), (21.5, 23.2), (24.0, 31.0), (8.0, 31.0)], DRESS)
+    c.polygon([(14.0, 23.4), (18.0, 23.4), (19.6, 30.8), (12.4, 30.8)], APRON)
+    draw_bow(c, 16, 23.0, 1.2, RIBBON, RIBBON_DARK)
     return c.downsample(size)
 
 
