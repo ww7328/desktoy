@@ -45,9 +45,16 @@ int ArraySize(const int (&)[N]) {
 
 }  // namespace
 
-bool Assets::Load(HINSTANCE instance, const std::wstring& exeDir) {
+bool Assets::Load(HINSTANCE instance, const std::wstring& exeDir, const std::wstring& skinId) {
     instance_ = instance;
     exeDir_ = exeDir;
+    skin_ = skinId == L"skin_b" ? L"skin_b" : L"skin_a";
+    idle_.frames.clear();
+    walk_.frames.clear();
+    sleep_.frames.clear();
+    pet_.frames.clear();
+    extra_.clear();
+
     bool ok = true;
     ok = LoadState(L"idle", kIdleIds, ArraySize(kIdleIds), idle_) && ok;
     ok = LoadState(L"walk", kWalkIds, ArraySize(kWalkIds), walk_) && ok;
@@ -83,45 +90,70 @@ bool Assets::LoadExtra(const std::wstring& name, const int* ids, int idCount) {
 }
 
 bool Assets::LoadState(const std::wstring& name, const int* ids, int idCount, FrameSet& out) {
-    out.frames.clear();
-    if (LoadExternal(name, out)) {
-        util::Log(util::Format(L"assets: %s frames from disk: %zu", name.c_str(), out.frames.size()));
-        return true;
-    }
-    if (LoadEmbedded(ids, idCount, out)) {
-        util::Log(util::Format(L"assets: %s frames from embedded resources: %zu", name.c_str(),
-                               out.frames.size()));
-        return true;
-    }
-    util::Log(util::Format(L"assets: no frames found for %s", name.c_str()));
-    return false;
-}
-
-bool Assets::LoadExternal(const std::wstring& name, FrameSet& out) {
     namespace fs = std::filesystem;
-    fs::path dir = fs::path(exeDir_) / L"assets" / L"frames" / name;
-    std::error_code ec;
-    if (!fs::is_directory(dir, ec)) {
-        return false;
+    out.frames.clear();
+
+    // Fallback chain per frame: selected skin -> default skin -> legacy flat
+    // directory -> embedded resources. A missing frame in one layer never
+    // leaves a white gap as long as a lower layer has it.
+    std::vector<fs::path> dirs;
+    const fs::path framesDir = fs::path(exeDir_) / L"assets" / L"frames";
+    dirs.push_back(framesDir / skin_ / name);
+    if (skin_ != L"skin_a") {
+        dirs.push_back(framesDir / L"skin_a" / name);
     }
+    dirs.push_back(framesDir / name);
+
+    bool usedFallback = false;
     for (int i = 0; i < 64; ++i) {
-        wchar_t file[32];
-        _snwprintf(file, 31, L"frame_%02d.png", i);
-        fs::path path = dir / file;
-        if (!fs::is_regular_file(path, ec)) {
-            if (i == 0) {
-                return false;
+        std::unique_ptr<Gdiplus::Bitmap> bitmap;
+        bool found = false;
+        for (size_t d = 0; d < dirs.size() && !found; ++d) {
+            if (LoadExternalFrame(dirs[d], i, bitmap)) {
+                found = true;
+                usedFallback = usedFallback || d > 0;
             }
-            break;
         }
-        auto bitmap = std::make_unique<Gdiplus::Bitmap>(path.c_str(), FALSE);
-        if (bitmap->GetLastStatus() != Gdiplus::Ok || bitmap->GetWidth() == 0) {
-            util::Log(util::Format(L"assets: failed to decode %s", path.c_str()));
+        if (!found && i < idCount) {
+            bitmap = LoadFromResource(ids[i]);
+            found = bitmap != nullptr;
+            usedFallback = usedFallback || found;
+        }
+        if (!found) {
             break;
         }
         out.frames.push_back(std::move(bitmap));
     }
-    return !out.frames.empty();
+
+    if (out.frames.empty()) {
+        util::Log(util::Format(L"assets: no frames found for %s/%s", skin_.c_str(), name.c_str()));
+        return false;
+    }
+    util::Log(util::Format(L"assets: %s/%s frames=%zu fallback=%s", skin_.c_str(), name.c_str(),
+                           out.frames.size(), usedFallback ? L"yes" : L"no"));
+    return true;
+}
+
+bool Assets::LoadExternalFrame(const std::filesystem::path& dir, int index,
+                               std::unique_ptr<Gdiplus::Bitmap>& out) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) {
+        return false;
+    }
+    wchar_t file[32];
+    _snwprintf(file, 31, L"frame_%02d.png", index);
+    fs::path path = dir / file;
+    if (!fs::is_regular_file(path, ec)) {
+        return false;
+    }
+    auto bitmap = std::make_unique<Gdiplus::Bitmap>(path.c_str(), FALSE);
+    if (bitmap->GetLastStatus() != Gdiplus::Ok || bitmap->GetWidth() == 0) {
+        util::Log(util::Format(L"assets: failed to decode %s", path.c_str()));
+        return false;
+    }
+    out = std::move(bitmap);
+    return true;
 }
 
 bool Assets::LoadEmbedded(const int* ids, int idCount, FrameSet& out) {

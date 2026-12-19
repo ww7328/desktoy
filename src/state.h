@@ -16,6 +16,7 @@ struct PetSave {
     bool topmost = true;
     bool visible = true;
     bool remindersPaused = false;
+    std::wstring skin = L"skin_a";
     long long lastSaved = 0;
 };
 

@@ -4,12 +4,21 @@
 通过 `UpdateLayeredWindow` 实现逐像素透明、无边框、可置顶的宠物窗口，并用 MinGW-w64
 交叉编译为 **x64 单文件 exe**（C/C++ 运行库静态链接，不要求用户安装 VC++ 运行库）。
 
-当前形象是程序化生成的 **Q 版红发女仆**：约 3 头身的大头比例，红色长卷发（侧分、头顶与发梢有几缕翘起）、
-琥珀色眼睛、微挑的眉毛与略带傲气的浅笑；深红长款女仆裙、奶白围裙、白手套、荷叶边发饰与酒红披肩。
-领口闭合、裙长及踝，几何插画风格，角色完整着装，不做暴露或性化表现。造型仅参考 Q 版比例与
-红发/琥珀眼的气质，不复刻参考图中的服装。
+内置两套程序化生成的 Q 版皮肤，可在右键/托盘菜单随时切换：
 
-![待机状态](docs/wine-idle.png)
+- **女仆（skin_a）**：约 3 头身，红色长卷发（侧分、发梢翘起）、琥珀眼、微挑眉；深红长款女仆裙、
+  奶白围裙、白手套、荷叶边发饰与酒红披肩。
+- **旗袍（skin_b）**：深棕双马尾，两侧奶油色包子头饰配粉色花与红色流苏；红金配色高领旗袍、
+  黄色毛披肩。领口闭合到锁骨以上、裙长过膝、开叉不高于膝，配不透明白色打底，无腿部暴露。
+
+两套皮肤都是几何插画风格、角色完整着装，不做暴露或性化表现；只影响帧资源，动作逻辑完全共用。
+
+| 女仆待机 | 旗袍待机 |
+| --- | --- |
+| ![女仆待机](docs/wine-idle-skin-a.png) | ![旗袍待机](docs/wine-idle-skin-b.png) |
+
+> 截图来自 Linux 沙箱中的 Wine 10 + Xvfb 实际运行。透明区域的黑色背景是虚拟桌面，
+> 不是素材背景；在真实 Windows 桌面上会与壁纸自然融合。
 
 > 截图来自 Linux 沙箱中的 Wine 10 + Xvfb 实际运行。透明区域的黑色背景是虚拟桌面，
 > 不是素材背景；在真实 Windows 桌面上会与壁纸自然融合。
@@ -27,6 +36,8 @@
   夜间 23:00–07:00 不提醒，睡觉/隐藏/拖动中也不弹。
 - **动作菜单**：右键菜单与托盘菜单均有「舞蹈」「情绪」子菜单，点选后立即播放对应动作与气泡，
   播完回待机；播放期间不会被待机随机动作打断。睡觉时点舞蹈会先叫醒再播放。
+- **双皮肤**：右键菜单与托盘菜单的「皮肤」子菜单可在女仆 / 旗袍之间切换，立即重载帧并回待机，
+  选择写入 `state.json` 的 `skin`，重启沿用。
 - **鼠标交互**：按住拖动窗口；左键单击触发含蓄的害羞反应（低头、浅笑、脸红，`Fufu~`）；
   右键菜单提供喂食、抚摸、哄睡/叫醒、舞蹈、情绪、暂停提醒、状态查看、隐藏、退出。
 - **状态系统**：饥饿、精力、心情三条状态条常驻窗口底部，随时间衰减；睡觉时精力恢复。
@@ -42,9 +53,11 @@
 | --- | --- | --- | --- | --- |
 | ![待机](docs/wine-idle.png) | ![舞剑](docs/wine-dance.png) | ![发脾气](docs/wine-emotion.png) | ![喝水提醒](docs/wine-reminder.png) | ![睡觉](docs/wine-sleep.png) |
 
-右键菜单「舞蹈」子菜单展开效果（Wine 下截图）：
+右键菜单「舞蹈」「皮肤」子菜单展开效果（Wine 下截图）：
 
 ![舞蹈子菜单](docs/wine-menu-dance.png)
+
+![皮肤子菜单](docs/wine-menu-skin.png)
 
 四组基础帧预览（第 1 行待机 / 第 2 行走动 / 第 3 行睡觉 / 第 4 行点击反应）：
 
@@ -53,6 +66,12 @@
 新增动作帧预览（每行 6 帧，顺序见下方动作表）：
 
 ![动作动画帧](docs/preview_actions.png)
+
+旗袍皮肤的基础帧与动作帧预览：
+
+![旗袍基础帧](docs/preview_frames_skin_b.png)
+
+![旗袍动作帧](docs/preview_actions_skin_b.png)
 
 ## 动作、情绪与提醒
 
@@ -120,11 +139,11 @@ x86_64-w64-mingw32-objdump -p build/DeskToy.exe | grep "DLL Name"
 
 ## 运行
 
-解压 `release/DeskToy-0.5.1-win64.zip` 后双击 `DeskToy.exe`。
+解压 `release/DeskToy-0.6.0-win64.zip` 后双击 `DeskToy.exe`。
 
 - 首次启动出现在主屏右下角（任务栏上方），无边框、透明背景、默认置顶。
-- 左键拖动移动位置；左键单击触发害羞反应；右键打开互动菜单。
-- 托盘区右键图标：显示/隐藏、总在最前、暂停提醒、退出；双击图标切换显示。
+- 左键拖动移动位置；左键单击触发害羞反应；右键打开互动菜单（含舞蹈、情绪、皮肤子菜单）。
+- 托盘区右键图标：显示/隐藏、总在最前、舞蹈、情绪、皮肤、暂停提醒、退出；双击图标切换显示。
 - 如果误点了“隐藏宠物”，从托盘菜单选择“显示宠物”即可恢复。
 - 状态文件：`%APPDATA%\DeskToy\state.json`；日志：`%APPDATA%\DeskToy\desktoy.log`。
 - exe 未做代码签名，Windows SmartScreen 可能提示“未知发布者”，选择“更多信息 → 仍要运行”。
@@ -137,35 +156,56 @@ x86_64-w64-mingw32-objdump -p build/DeskToy.exe | grep "DLL Name"
 assets/
   icon.ico                       # 构建时内嵌的托盘图标（运行时不读取外部图标）
   frames/
-    idle/          frame_00.png ...  # 待机循环
-    walk/          frame_00.png ...  # 走动循环
-    sleep/         frame_00.png ...  # 睡觉循环
-    pet/           frame_00.png ...  # 点击害羞反应
-    dance_chinese/ frame_00.png ...  # 以下动作 ID 见上表
-    dance_indian/
-    dance_sword/
-    dance_gym/
-    dance_energetic/
-    dance_pole/
-    emotion_angry/
-    emotion_fear/
-    emotion_cheeky/
-    emotion_disgust/
-    emotion_spoiled/
-    remind_drink/
-    remind_toilet/
-    remind_move/
+    skin_a/                      # 女仆皮肤（默认）
+      idle/          frame_00.png ...  # 待机循环
+      walk/          frame_00.png ...  # 走动循环
+      sleep/         frame_00.png ...  # 睡觉循环
+      pet/           frame_00.png ...  # 点击害羞反应
+      dance_chinese/ frame_00.png ...  # 以下动作 ID 见上表
+      dance_indian/
+      dance_sword/
+      dance_gym/
+      dance_energetic/
+      dance_pole/
+      emotion_angry/
+      emotion_fear/
+      emotion_cheeky/
+      emotion_disgust/
+      emotion_spoiled/
+      remind_drink/
+      remind_toilet/
+      remind_move/
+    skin_b/                      # 旗袍皮肤，目录结构与 skin_a 完全相同
+      idle/ walk/ sleep/ pet/
+      dance_chinese/ dance_indian/ dance_sword/ dance_gym/
+      dance_energetic/ dance_pole/
+      emotion_angry/ emotion_fear/ emotion_cheeky/
+      emotion_disgust/ emotion_spoiled/
+      remind_drink/ remind_toilet/ remind_move/
 ```
 
-- 文件名必须连续：`frame_00.png`、`frame_01.png`……，从 0 开始，遇到缺号即停止，最多 64 帧。
-- 每个状态至少 1 帧，建议 4–8 帧。新增动作当前为 6 帧。
-- 替换外部 `assets/frames` 后重启程序即可，**不需要重新编译**；外部目录缺失时自动使用内嵌资源。
-- 如果某个动作目录完全缺失，程序会回退到内嵌版本；内嵌也缺失时该动作不会触发（基础状态回退待机）。
+- 两套皮肤各有 **18 组**动画，动作 ID 与帧数完全一致（见上方动作表）。
+- 文件名必须连续：`frame_00.png`、`frame_01.png`……，从 0 开始，最多 64 帧。
+- 每个状态至少 1 帧，建议 4–8 帧；新增动作当前为 6 帧。
+- 替换外部 `assets/frames/skin_x/...` 后重启程序即可，**不需要重新编译**。
+
+### 缺帧回退
+
+逐帧按以下顺序查找，任一帧缺失都不会留白：
+
+1. 当前皮肤目录，如 `assets/frames/skin_b/dance_sword/frame_03.png`；
+2. 默认皮肤 `skin_a` 的同名文件；
+3. 旧版扁平目录 `assets/frames/dance_sword/frame_03.png`（兼容 0.5.x 素材）；
+4. exe 内嵌资源（女仆帧）。
+
+因此只复制 exe 时，选择旗袍会自动回退到内嵌女仆帧，不会出现白框或崩溃。
+切换皮肤后如果某个动作在当前皮肤完全缺失，也会显示默认皮肤的同名动作。
 
 ### 一键替换
 
-1. 备份 `DeskToy-0.5.1-win64\assets\frames`。
-2. 用新素材按 **动作 ID 同名目录** 覆盖整个 `assets\frames`（保持 `frame_00.png` 连续命名）。
+1. 备份 `DeskToy-0.6.0-win64\assets\frames`。
+2. 用新素材按 **`皮肤ID/动作ID` 同名目录** 覆盖对应目录（保持 `frame_00.png` 连续命名）。
+   例如替换旗袍的舞剑：`assets\frames\skin_b\dance_sword\frame_00.png ...`。
 3. 重新启动 `DeskToy.exe`，无需改代码或重新编译。
 4. 若要分发给最终用户并保留“仅 exe 也能运行”的内嵌回退，需要把新素材放进仓库并重新构建。
 
@@ -199,22 +239,23 @@ assets/
 
 ### 美术 / AI 生成流程
 
-1. 用同一角色设定、同一画风、同一比例生成每个状态的序列帧，保持发饰、围裙、裙摆轮廓一致。
+1. 用同一角色设定、同一画风、同一比例生成每个状态的序列帧，保持发饰、服装、裙摆轮廓一致。
 2. 输出为正方形透明背景 PNG，角色脚底对齐同一基线，不要带文字、水印或对话框（气泡由程序绘制）。
-3. 按上面的命名放入 `assets/frames/<action_id>/`，重启 `DeskToy.exe` 检查循环、锚点与道具。
+3. 按上面的命名放入 `assets/frames/<skin_id>/<action_id>/`，重启 `DeskToy.exe` 检查循环、锚点与道具。
 4. 若要随安装包分发新素材，再把这套文件放进仓库并重新构建；`assets/icon.ico` 目前只在构建时内嵌，
    替换后必须重新编译。
-5. 重新生成当前这套程序化女仆与 14 组动作占位素材：`python3 tools/gen_assets.py`。
+5. 重新生成当前两套皮肤、共 18 组动作占位素材：`python3 tools/gen_assets.py`。
 
 ## 存档格式
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "hunger": 78.25,
   "energy": 71.78,
   "mood": 91.97,
   "state": "sleep",
+  "skin": "skin_b",
   "x": 818,
   "y": 578,
   "topmost": true,
@@ -227,6 +268,7 @@ assets/
 - `hunger` / `energy` / `mood`：0–100。
 - `state`：`idle` / `walk` / `sleep`；启动时据此恢复（睡觉且精力未满则继续睡）；
   点击、舞蹈、情绪、提醒均为临时状态，不会写入存档。
+- `skin`：`skin_a`（女仆）/ `skin_b`（旗袍）；启动时按此加载对应皮肤。
 - `x` / `y`：窗口左上角物理像素坐标，越界会自动夹回显示器工作区。
 - `remindersPaused`：提醒暂停开关；默认 `false`（提醒开启）。
 - `lastSaved`：Unix 秒；用于计算离线衰减（单次最多按 12 小时计，且每项衰减有上限）。
@@ -245,8 +287,8 @@ src/
   state.h/.cpp              极简 JSON 读写与原子保存
   util.h/.cpp               路径、日志、格式化
   resource.h                资源 ID
-res/app.rc                  图标、18 组帧 RCDATA、版本信息
-assets/                     女仆占位帧（基础 4 组 + 新增 14 组）与图标
+res/app.rc                  图标、内嵌的女仆帧 RCDATA、版本信息
+assets/                     两套皮肤占位帧（skin_a 女仆 / skin_b 旗袍）与图标
 tools/gen_assets.py         纯 Python 程序化素材生成器（无第三方依赖）
 docs/                       预览图与 Wine 运行截图
 ```
@@ -256,21 +298,23 @@ docs/                       预览图与 Wine 运行截图
 已在当前 Linux 沙箱验证：
 
 - MinGW-w64 GCC 14.2 交叉编译成功，产物为 PE32+ x86-64；依赖检查仍仅系统 DLL。
-- 18 组动画（idle/walk/sleep/pet + 6 舞蹈 + 5 情绪 + 3 提醒）均能从外部目录加载。
-- 仅复制 exe（不带 `assets/`）时，18 组动画全部从内嵌 RCDATA 加载成功。
-- Wine 10 + Xvfb 中截取并验证：舞剑（`Sword dance!`）、发脾气（`Hmph!`）、喝水提醒
-  （`Drink water!`）、待机、睡觉。
+- 两套皮肤 × 18 组动画（idle/walk/sleep/pet + 6 舞蹈 + 5 情绪 + 3 提醒）均能从外部目录加载，
+  共 224 张 128×128 帧。
+- 仅复制 exe（不带 `assets/`）时，即使存档选择 `skin_b`，18 组动画也会逐帧回退到内嵌帧，
+  日志为 `fallback=yes`，没有白框。
+- Wine 10 + Xvfb 中截取并验证：女仆/旗袍待机、舞剑（`Sword dance!`）、发脾气（`Hmph!`）、
+  喝水提醒（`Drink water!`）、睡觉。
 - 提醒轮换：用 5 秒测试间隔连续触发 `remind_drink` → `remind_toilet`，顺序正确。
 - 暂停提醒：右键菜单勾选后 `state.json` 的 `remindersPaused` 变为 `true`，重启可恢复。
 - 待机调度：用 5 秒测试阈值触发随机动作（`emotion_cheeky`），播完回待机。
 - 菜单动作：右键菜单「舞蹈 → 中国古典舞」实测触发 `action: dance_chinese` 并显示气泡；
   子菜单中文渲染与布局见 [docs/wine-menu-dance.png](docs/wine-menu-dance.png)。
 - 睡觉状态选舞蹈：先切回 `idle` 并写回存档，再播放动作（实测 `state` 由 `sleep` 变为 `idle`）。
+- 皮肤切换：右键「皮肤 → 旗袍」后立即重载 `skin_b` 的 18 组帧并回待机，
+  `state.json` 写入 `"skin": "skin_b"`；重启后仍为旗袍，菜单单选项同步。
 - 点击反应、睡觉、存档恢复、内嵌回退、自主走动均正常。
-- 体积：exe 2,058,752 字节（约 1.96 MiB），0.5.1 压缩包 2,503,829 字节（约 2.39 MiB）；较 0.4.0
-  （exe 约 1.36 MB / zip 约 976 KB）的增长来自 14 组 × 6 帧素材，未引入新的运行库依赖。
-  新增 14 组 × 6 帧素材后体积按预期增加（0.4.0 时 exe 约 1.36 MB / zip 约 976 KB）；
-  压缩包同时包含 exe 内嵌帧和可替换外置帧，未引入额外运行库依赖。
+- 体积：exe 2,067,968 字节（约 1.97 MiB，内嵌女仆帧）；0.6.0 压缩包 3,592,712 字节
+  （约 3.43 MiB），增加部分主要是外置的 112 张旗袍帧；仍只依赖系统 DLL，无新增运行库。
 
 未验证 / 已知限制：
 
@@ -291,6 +335,9 @@ docs/                       预览图与 Wine 运行截图
 - 帧率：定时器 33ms（约 30 FPS）；基础状态帧率见上表。
 - 待机调度：默认 300 秒无鼠标交互触发；睡觉/隐藏/拖动/特殊动作播放中不触发。
 - 提醒：默认每 900 秒轮换一次；23:00–07:00 跳过；暂停状态持久化。
+- 皮肤：`Assets::Load(instance, exeDir, skin)` 按帧查找
+  `skin_x/action` → `skin_a/action` → 旧扁平 `action` → 内嵌 RCDATA；
+  切换皮肤时重新加载全部帧并回到 `idle`，动作逻辑与计时器保持不变。
 - 走动速度约 42 px/s，实际按 DPI 缩放；活动范围限制在当前显示器工作区。
 - 状态衰减（醒着，每秒）：饥饿 -0.020、精力 -0.012、心情 -0.015，低饥饿/低精力会加速掉心情；
   睡觉时精力 +0.35/s。

@@ -48,6 +48,24 @@ SHOE = (58, 26, 30)
 GLOVE = (250, 245, 235)
 GLOVE_LINE = (206, 192, 174)
 
+# Skin B (qipao) palette: dark brown twin tails, red/gold dress, yellow fur.
+HAIR_B = (96, 58, 46)
+HAIR_B_DARK = (66, 36, 30)
+HAIR_B_SHADOW = (48, 25, 22)
+HAIR_B_LIGHT = (146, 96, 76)
+QIPAO = (158, 36, 44)
+QIPAO_DARK = (104, 20, 28)
+QIPAO_TRIM = (226, 182, 92)
+FUR = (242, 200, 92)
+FUR_DARK = (202, 152, 52)
+FUR_LIGHT = (255, 228, 148)
+PINK = (238, 138, 164)
+PINK_LIGHT = (250, 186, 200)
+STRING = (196, 46, 40)
+BUN_COVER = (250, 240, 216)
+TIGHTS = (246, 232, 212)
+
+
 class Canvas:
     """Straight-alpha RGBA float canvas with a few vector primitives."""
 
@@ -332,7 +350,7 @@ def draw_hair(c, hx, hy, sway, sleeping=False):
                1.2, HAIR_LIGHT, 105)
 
 
-def draw_face(c, hx, hy, expr="open", blush_alpha=50):
+def draw_face(c, hx, hy, expr="open", blush_alpha=50, style="maid"):
     cx = 64 + hx
     cy = 37 + hy
 
@@ -345,23 +363,37 @@ def draw_face(c, hx, hy, expr="open", blush_alpha=50):
     c.ellipse(cx + 16.2, cy + 2, 1.6, 2.4, SKIN_SHADE, 90)
     c.circle(cx + 16.5, cy + 5.7, 1.15, GOLD)
 
-    # Side-swept fringe, raised enough to show the proud brows.
-    c.ellipse(cx - 4, cy - 13.8, 15.0, 6.2, HAIR)
-    c.ellipse(cx + 10, cy - 13.2, 8.0, 6.0, HAIR)
-    c.polygon([(cx - 18, cy - 8), (cx - 21, cy + 2), (cx - 16, cy + 5),
-               (cx - 13, cy - 2)], HAIR)
-    c.line(cx + 5, cy - 19, cx + 10, cy - 9, 0.8, HAIR_SHADOW, 150)
-    c.polyline([(cx - 16, cy - 14), (cx - 8, cy - 18), (cx + 2, cy - 19),
-                (cx + 10, cy - 17)], 1.2, HAIR_LIGHT, 135)
+    if style == "maid":
+        # Side-swept fringe, raised enough to show the proud brows.
+        c.ellipse(cx - 4, cy - 13.8, 15.0, 6.2, HAIR)
+        c.ellipse(cx + 10, cy - 13.2, 8.0, 6.0, HAIR)
+        c.polygon([(cx - 18, cy - 8), (cx - 21, cy + 2), (cx - 16, cy + 5),
+                   (cx - 13, cy - 2)], HAIR)
+        c.line(cx + 5, cy - 19, cx + 10, cy - 9, 0.8, HAIR_SHADOW, 150)
+        c.polyline([(cx - 16, cy - 14), (cx - 8, cy - 18), (cx + 2, cy - 19),
+                    (cx + 10, cy - 17)], 1.2, HAIR_LIGHT, 135)
 
-    # Frilled cream headdress across the crown.
-    band = [(cx - 22, cy - 15.5), (cx - 15, cy - 19.0), (cx - 5, cy - 20.5),
-            (cx + 5, cy - 20.5), (cx + 15, cy - 18.5), (cx + 22, cy - 14.5)]
-    c.polyline(band, 4.2, APRON, 255)
-    for ox, oy in [(-21, -17), (-14, -20.2), (-5, -21.8), (5, -21.8),
-                   (14, -19.8), (21, -16)]:
-        c.circle(cx + ox, cy + oy, 2.0, APRON, 255)
-    draw_bow(c, cx + 1, cy - 21.4, 2.3, RIBBON, RIBBON_DARK, GOLD)
+        # Frilled cream headdress across the crown.
+        band = [(cx - 22, cy - 15.5), (cx - 15, cy - 19.0), (cx - 5, cy - 20.5),
+                (cx + 5, cy - 20.5), (cx + 15, cy - 18.5), (cx + 22, cy - 14.5)]
+        c.polyline(band, 4.2, APRON, 255)
+        for ox, oy in [(-21, -17), (-14, -20.2), (-5, -21.8), (5, -21.8),
+                       (14, -19.8), (21, -16)]:
+            c.circle(cx + ox, cy + oy, 2.0, APRON, 255)
+        draw_bow(c, cx + 1, cy - 21.4, 2.3, RIBBON, RIBBON_DARK, GOLD)
+    else:
+        # Centre-parted brown fringe under the twin bun ornaments.
+        c.ellipse(cx - 5, cy - 14.6, 12.8, 5.8, HAIR_B)
+        c.ellipse(cx + 5, cy - 14.6, 12.8, 5.8, HAIR_B)
+        c.polygon([(cx - 18, cy - 8), (cx - 20, cy + 1), (cx - 15, cy + 3),
+                   (cx - 13, cy - 3)], HAIR_B)
+        c.polygon([(cx + 18, cy - 8), (cx + 20, cy + 1), (cx + 15, cy + 3),
+                   (cx + 13, cy - 3)], HAIR_B)
+        c.line(cx, cy - 20.0, cx, cy - 12.0, 0.9, HAIR_B_SHADOW, 180)
+        c.polyline([(cx - 15, cy - 15), (cx - 8, cy - 18.5), (cx - 2, cy - 19.0)],
+                   1.1, HAIR_B_LIGHT, 135)
+        c.polyline([(cx + 2, cy - 19.0), (cx + 8, cy - 18.5), (cx + 15, cy - 15)],
+                   1.1, HAIR_B_LIGHT, 135)
 
     # Proud, asymmetric brows; softened for the shy reaction.
     if expr in ("down", "sleep", "drink", "happy"):
@@ -629,16 +661,203 @@ def draw_sleeping_body(c, breath):
     c.line(59, 97, 69, 97, 0.4, GLOVE_LINE, 160)
 
 
-def draw_action_arms(c, dx, dy, left, right):
+def draw_flower(c, x, y, r):
+    for k in range(5):
+        a = -math.pi / 2 + k * math.tau / 5
+        px = x + math.cos(a) * r * 0.85
+        py = y + math.sin(a) * r * 0.85
+        c.circle(px, py, r * 0.58, PINK)
+        c.circle(px - 0.35, py - 0.35, r * 0.30, PINK_LIGHT, 210)
+    c.circle(x, y, r * 0.42, (250, 216, 122))
+
+
+def draw_tassel(c, x, y, length=10.0):
+    c.circle(x, y, 1.5, QIPAO_TRIM)
+    c.line(x, y, x, y + length, 1.15, STRING)
+    for k in range(3):
+        c.line(x - 0.8 + k * 0.8, y + length * 0.55,
+               x - 1.3 + k * 1.3, y + length + 1.2, 0.5, STRING, 225)
+
+
+def draw_qipao_hair(c, hx, hy, sway=0.0, sleeping=False):
+    cx = 64 + hx * 0.4
+    cy = 34 + hy * 0.5
+
+    c.ellipse(cx, cy - 2.0, 25.5, 21.5, HAIR_B_SHADOW)
+    c.ellipse(cx, cy - 2.5, 23.8, 19.8, HAIR_B_DARK)
+    c.ellipse(cx, cy - 3.0, 22.2, 18.2, HAIR_B)
+
+    for side in (-1, 1):
+        if sleeping:
+            anchors = [
+                (cx + side * 18, cy + 4),
+                (cx + side * 31, cy + 20),
+                (cx + side * 24, cy + 40),
+                (cx + side * 31, cy + 56),
+            ]
+        else:
+            anchors = [
+                (cx + side * 18, cy + 3),
+                (cx + side * 29 + sway * 0.2, cy + 20),
+                (cx + side * 24, cy + 39),
+                (cx + side * 28 + sway * 0.45, cy + 56),
+            ]
+        pts = smooth_path(anchors, 7)
+        c.polyline(pts, 9.2, HAIR_B_SHADOW)
+        c.polyline(pts, 7.0, HAIR_B)
+        c.polyline([(x - 0.7, y - 0.6) for x, y in pts[:max(2, len(pts) // 2)]],
+                   1.5, HAIR_B_LIGHT, 110)
+        c.circle(anchors[-1][0], anchors[-1][1], 3.8, HAIR_B_DARK)
+        c.circle(anchors[-1][0] - 0.6, anchors[-1][1] - 0.8, 1.3, HAIR_B_LIGHT, 130)
+
+
+def draw_qipao_ornaments(c, hx, hy):
+    cx = 64 + hx * 0.4
+    cy = 34 + hy * 0.5
+    for side in (-1, 1):
+        bx = cx + side * 16.0
+        by = cy - 14.5
+        c.circle(bx, by, 7.6, HAIR_B_SHADOW)
+        c.circle(bx, by, 6.8, BUN_COVER)
+        c.ellipse(bx, by + 1.2, 5.6, 2.8, (228, 214, 184), 170)
+        c.circle(bx - side * 1.0, by - 1.0, 4.0, BUN_COVER)
+        # Red tie ring around the bun.
+        c.ellipse(bx, by + 5.4, 4.4, 1.2, STRING)
+        c.ellipse(bx, by + 5.2, 4.2, 0.8, QIPAO_TRIM, 190)
+        draw_flower(c, bx + side * 4.6, by - 4.4, 2.7)
+        draw_tassel(c, bx + side * 5.4, by + 2.8, 10.0)
+
+
+def draw_qipao_shoes(c, dx, dy, leg_l, leg_r):
+    for side, lift in ((-1, leg_l), (1, leg_r)):
+        x = 64 + dx + side * 8.0
+        c.ellipse(x, 119.6 + dy - lift, 5.0, 2.5, QIPAO_DARK)
+        c.ellipse(x - 1.0, 118.9 + dy - lift, 2.1, 0.8, QIPAO_TRIM, 160)
+
+
+def draw_qipao_body(c, dx, dy, leg_l, leg_r, draw_arms=True):
+    draw_qipao_shoes(c, dx, dy, leg_l, leg_r)
+
+    # Opaque tights: no bare leg above the shoe.
+    for side in (-1, 1):
+        lift = leg_l if side < 0 else leg_r
+        c.line(64 + dx + side * 8.0, 104 + dy, 64 + dx + side * 8.0,
+               118.8 + dy - lift * 0.5, 5.2, TIGHTS)
+
+    # Long red qipao skirt; hem is below the knee.
+    c.polygon([(52 + dx, 78 + dy), (76 + dx, 78 + dy),
+               (86 + dx, 112 + dy), (42 + dx, 112 + dy)], QIPAO_DARK)
+    c.polygon([(54 + dx, 80 + dy), (74 + dx, 80 + dy),
+               (83 + dx, 110 + dy), (45 + dx, 110 + dy)], QIPAO)
+    c.line(45 + dx, 110 + dy, 83 + dx, 110 + dy, 2.3, QIPAO_TRIM)
+    for i in range(6):
+        c.circle(47 + i * 6.4 + dx, 110.6 + dy, 0.9, QIPAO_TRIM, 220)
+
+    # Gold scroll motifs on the skirt.
+    c.polyline([(52 + dx, 95 + dy), (57 + dx, 92 + dy), (62 + dx, 95 + dy),
+                (57 + dx, 98 + dy), (52 + dx, 95 + dy)], 0.75, QIPAO_TRIM, 165)
+    c.polyline([(72 + dx, 90 + dy), (77 + dx, 87 + dy), (82 + dx, 90 + dy),
+                (77 + dx, 93 + dy), (72 + dx, 90 + dy)], 0.75, QIPAO_TRIM, 150)
+
+    # Side slit opens only below the knee.
+    c.line(82 + dx, 110 + dy, 84 + dx, 99 + dy, 1.0, QIPAO_DARK)
+
+    # Fully closed bodice and mandarin collar above the collarbone.
+    c.polygon([(50 + dx, 60 + dy), (78 + dx, 60 + dy),
+               (76 + dx, 80 + dy), (52 + dx, 80 + dy)], QIPAO)
+    c.ellipse(50 + dx, 62 + dy, 5.9, 5.1, QIPAO)
+    c.ellipse(78 + dx, 62 + dy, 5.9, 5.1, QIPAO)
+
+    c.ellipse(64 + dx, 55 + dy, 4.8, 5.2, SKIN)
+    c.ellipse(64 + dx, 57.2 + dy, 7.8, 3.6, QIPAO_DARK)
+    c.ellipse(64 + dx, 57.4 + dy, 7.8, 1.1, QIPAO_TRIM, 220)
+
+    for oy in (63.0, 69.0, 75.0):
+        c.circle(64 + dx, oy + dy, 1.2, QIPAO_TRIM)
+        c.line(60.5 + dx, oy - 0.4 + dy, 67.5 + dx, oy + 1.2 + dy,
+               0.65, QIPAO_TRIM, 220)
+
+    c.ellipse(50 + dx, 62 + dy, 6.2, 5.2, QIPAO)
+    c.ellipse(78 + dx, 62 + dy, 6.2, 5.2, QIPAO)
+    if draw_arms:
+        c.line(50 + dx, 63 + dy, 54 + dx, 81 + dy, 6.0, QIPAO)
+        c.line(78 + dx, 63 + dy, 74 + dx, 81 + dy, 6.0, QIPAO)
+        c.ellipse(54 + dx, 81.0 + dy, 2.9, 1.9, QIPAO_TRIM)
+        c.ellipse(74 + dx, 81.0 + dy, 2.9, 1.9, QIPAO_TRIM)
+        c.ellipse(54 + dx, 81.0 + dy, 2.5, 1.5, QIPAO)
+        c.ellipse(74 + dx, 81.0 + dy, 2.5, 1.5, QIPAO)
+        draw_glove(c, 59 + dx, 84.5 + dy, 2.4)
+        draw_glove(c, 69 + dx, 84.5 + dy, 2.4)
+        draw_glove(c, 64 + dx, 85.5 + dy, 2.1)
+        c.line(59 + dx, 84.8 + dy, 64 + dx, 85.4 + dy, 0.4, GLOVE_LINE, 170)
+
+
+def draw_fur_shawl(c, dx, dy):
+    puffs = [(45, 64, 5.2), (51, 61, 4.8), (77, 61, 4.8), (83, 64, 5.2),
+             (42, 70, 4.8), (41, 76, 4.6), (44, 82, 4.2),
+             (86, 70, 4.8), (87, 76, 4.6), (84, 82, 4.2)]
+    for x, y, r in puffs:
+        c.circle(x + dx, y + dy, r, FUR_DARK)
+        c.circle(x + dx - 0.3, y + dy - 0.5, r - 1.0, FUR)
+    for x, y in ((44, 62), (52, 58.5), (76, 58.5), (84, 62),
+                 (41, 73), (86, 73)):
+        c.circle(x + dx, y + dy, 1.0, FUR_LIGHT, 200)
+    c.polyline([(45 + dx, 63 + dy), (52 + dx, 60 + dy)], 0.7, FUR_LIGHT, 170)
+    c.polyline([(83 + dx, 63 + dy), (76 + dx, 60 + dy)], 0.7, FUR_LIGHT, 170)
+
+
+def draw_qipao_sleeping_body(c, breath):
+    # Skirt pooled on the floor with a gold hem.
+    c.ellipse(64, 112.5, 34, 9.0, QIPAO_DARK)
+    c.ellipse(64, 111.0 + breath * 0.2, 30, 8.0, QIPAO)
+    c.ellipse(64, 113.0, 28, 6.6, QIPAO_TRIM, 70)
+    c.ellipse(48, 119.6, 4.4, 2.2, QIPAO_DARK)
+    c.ellipse(80, 119.6, 4.4, 2.2, QIPAO_DARK)
+    c.ellipse(48, 118.9, 2.2, 0.8, QIPAO_TRIM, 150)
+    c.ellipse(80, 118.9, 2.2, 0.8, QIPAO_TRIM, 150)
+
+    c.ellipse(63, 88, 13.0, 15.0, QIPAO)
+    c.line(57, 79, 49, 110, 0.6, QIPAO_TRIM, 150)
+    c.line(71, 79, 79, 110, 0.6, QIPAO_TRIM, 150)
+    c.polyline([(56, 96), (61, 93), (66, 96), (61, 99), (56, 96)],
+               0.7, QIPAO_TRIM, 150)
+
+    # Closed mandarin collar.
+    c.ellipse(62, 63, 4.8, 5.2, SKIN)
+    c.ellipse(62, 65.2, 7.6, 3.0, QIPAO_DARK)
+    c.ellipse(62, 65.4, 7.6, 0.9, QIPAO_TRIM, 210)
+
+    # Resting arms with gold cuffs and white gloves.
+    c.ellipse(51, 70, 5.5, 4.6, QIPAO)
+    c.ellipse(75, 70, 5.5, 4.6, QIPAO)
+    c.line(51, 71, 56, 95, 5.4, QIPAO)
+    c.line(75, 71, 70, 95, 5.4, QIPAO)
+    c.ellipse(56, 95.5, 2.7, 1.7, QIPAO_TRIM)
+    c.ellipse(70, 95.5, 2.7, 1.7, QIPAO_TRIM)
+    draw_glove(c, 59, 97, 2.3)
+    draw_glove(c, 69, 97, 2.3)
+
+    # Yellow fur shawl resting over the shoulders.
+    for x, y, r in ((47, 67, 4.6), (53, 64, 4.0),
+                    (75, 64, 4.0), (81, 67, 4.6)):
+        c.circle(x, y, r, FUR_DARK)
+        c.circle(x - 0.3, y - 0.4, r - 0.9, FUR)
+
+
+def draw_action_arms(c, dx, dy, left, right, sleeve=DRESS):
     for side, hand in ((-1, left), (1, right)):
         sx = 64 + dx + side * 14
         sy = 63 + dy
         ex = (sx + hand[0]) / 2.0 + side * 5.0
         ey = (sy + hand[1]) / 2.0 + 4.0
         pts = smooth_path([(sx, sy), (ex, ey), hand], 6)
-        c.polyline(pts, 6.2, DRESS)
+        c.polyline(pts, 6.2, sleeve)
         cuff = pts[max(0, int(len(pts) * 0.78))]
-        draw_glove_cuff(c, cuff[0], cuff[1])
+        if sleeve == DRESS:
+            draw_glove_cuff(c, cuff[0], cuff[1])
+        else:
+            c.ellipse(cuff[0], cuff[1], 2.9, 1.8, QIPAO_TRIM)
+            c.ellipse(cuff[0], cuff[1], 2.5, 1.4, sleeve)
         draw_glove(c, hand[0], hand[1], 2.25)
 
 
@@ -735,55 +954,70 @@ def draw_tears(c, cx, cy):
         c.circle(cx + ox, cy + 11.5, 1.0, (150, 206, 236), 210)
 
 
-def draw_spoiled(c, frame, frames):
+def draw_spoiled(c, frame, frames, skin="a"):
     t = frame / float(frames) * math.tau
     rock = math.sin(t * 2.0) * 2.2
     kick = math.sin(t * 3.0) * 3.0
+    qipao = skin != "a"
+    hair, hair_dark, hair_shadow = (
+        (HAIR, HAIR_DARK, HAIR_SHADOW) if not qipao
+        else (HAIR_B, HAIR_B_DARK, HAIR_B_SHADOW))
+    dress, dress_dark = (DRESS, DRESS_DARK) if not qipao else (QIPAO, QIPAO_DARK)
+    panel = APRON if not qipao else QIPAO_TRIM
+    shoe = SHOE if not qipao else QIPAO_DARK
 
     c.ellipse(64, 119.8, 31, 2.1, (20, 12, 10), 45)
 
     # Hair spread on the floor.
     hx = 40 + rock
-    c.ellipse(hx, 101, 24, 18, HAIR_SHADOW)
-    c.ellipse(hx, 100, 22, 16, HAIR_DARK)
-    c.ellipse(hx, 99, 20.5, 14.5, HAIR)
+    c.ellipse(hx, 101, 24, 18, hair_shadow)
+    c.ellipse(hx, 100, 22, 16, hair_dark)
+    c.ellipse(hx, 99, 20.5, 14.5, hair)
     for side in (-1, 1):
-        c.ellipse(hx + side * 22, 111, 8, 4.5, HAIR_SHADOW)
-        c.ellipse(hx + side * 22, 110, 6.5, 3.5, HAIR)
+        c.ellipse(hx + side * 22, 111, 8, 4.5, hair_shadow)
+        c.ellipse(hx + side * 22, 110, 6.5, 3.5, hair)
 
     # Body curled on the floor.
     bx = 75 + rock * 0.5
-    c.ellipse(bx, 108, 25, 11, DRESS_DARK)
-    c.ellipse(bx, 107, 22, 9, DRESS)
-    c.ellipse(bx, 108, 14, 7, APRON)
+    c.ellipse(bx, 108, 25, 11, dress_dark)
+    c.ellipse(bx, 107, 22, 9, dress)
+    c.ellipse(bx, 108, 14, 7, panel)
     for i in range(7):
-        c.circle(bx - 12 + i * 4, 114 + math.sin(i) * 0.6, 1.3, APRON, 240)
+        c.circle(bx - 12 + i * 4, 114 + math.sin(i) * 0.6, 1.3, panel, 240)
 
     # Kicking legs and shoes.
-    c.line(88 + rock, 104, 96 + rock, 94 - kick, 6.0, GLOVE, 255)
-    c.ellipse(97 + rock, 92 - kick, 4.6, 2.4, SHOE)
-    c.line(96 + rock, 106, 104 + rock, 99 + kick * 0.5, 5.6, GLOVE, 255)
-    c.ellipse(105 + rock, 97 + kick * 0.5, 4.4, 2.3, SHOE)
+    c.line(88 + rock, 104, 96 + rock, 94 - kick, 6.0, TIGHTS if qipao else GLOVE, 255)
+    c.ellipse(97 + rock, 92 - kick, 4.6, 2.4, shoe)
+    c.line(96 + rock, 106, 104 + rock, 99 + kick * 0.5, 5.6,
+           TIGHTS if qipao else GLOVE, 255)
+    c.ellipse(105 + rock, 97 + kick * 0.5, 4.4, 2.3, shoe)
 
     # Flailing arms.
-    c.line(bx - 6, 104, 58 + rock, 91 + kick, 5.4, DRESS)
+    c.line(bx - 6, 104, 58 + rock, 91 + kick, 5.4, dress)
     draw_glove(c, 57 + rock, 89 + kick, 2.2)
-    c.line(bx - 16, 108, 34 + rock, 113 - kick * 0.5, 5.2, DRESS)
+    c.line(bx - 16, 108, 34 + rock, 113 - kick * 0.5, 5.2, dress)
     draw_glove(c, 32 + rock, 113 - kick * 0.5, 2.1)
 
+    if qipao:
+        for x, y, r in ((47, 100, 4.2), (53, 98, 3.6), (78, 100, 4.2),
+                        (84, 99, 3.4)):
+            c.circle(x + rock * 0.4, y, r, FUR_DARK)
+            c.circle(x + rock * 0.4 - 0.3, y - 0.4, r - 0.9, FUR)
+
     # Head (upright Q face, lying on its side).
-    draw_face(c, hx - 64, 65, "spoiled", 135)
+    draw_face(c, hx - 64, 65, "spoiled", 135,
+              style="qipao" if qipao else "maid")
     draw_tears(c, hx, 102)
     for i in range(3):
         c.circle(112 + i * 3, 118 - i * 2, 1.8 + i * 0.4, (190, 176, 160), 90)
 
 
-def draw_special(c, kind, frame, frames):
+def draw_special(c, kind, frame, frames, skin="a"):
     t = frame / float(frames) * math.tau
     breath = math.sin(t)
 
     if kind == "emotion_spoiled":
-        draw_spoiled(c, frame, frames)
+        draw_spoiled(c, frame, frames, skin)
         return
 
     dx = dy = 0.0
@@ -929,12 +1163,20 @@ def draw_special(c, kind, frame, frames):
 
     if pole:
         draw_pole(c)
-    draw_cape(c, dx, dy)
-    draw_standing_body(c, dx, dy, leg_l, leg_r, draw_arms=False)
-    draw_cape_front(c, dx, dy)
-    draw_hair(c, hx, hy, sway)
-    draw_face(c, hx, hy, expr, blush)
-    draw_action_arms(c, dx, dy, left, right)
+    if skin == "a":
+        draw_cape(c, dx, dy)
+        draw_standing_body(c, dx, dy, leg_l, leg_r, draw_arms=False)
+        draw_cape_front(c, dx, dy)
+        draw_hair(c, hx, hy, sway)
+        draw_face(c, hx, hy, expr, blush)
+        draw_action_arms(c, dx, dy, left, right)
+    else:
+        draw_qipao_body(c, dx, dy, leg_l, leg_r, draw_arms=False)
+        draw_qipao_hair(c, hx, hy, sway)
+        draw_face(c, hx, hy, expr, blush, style="qipao")
+        draw_qipao_ornaments(c, hx, hy)
+        draw_action_arms(c, dx, dy, left, right, sleeve=QIPAO)
+        draw_fur_shawl(c, dx, dy)
 
     if kind == "dance_chinese":
         draw_water_sleeve(c, left, -1, math.sin(t * 2.0))
@@ -956,14 +1198,21 @@ def draw_special(c, kind, frame, frames):
         draw_stink(c, 64 + hx, 37 + hy)
 
 
-def draw_maid(c, kind, frame, frames):
+def draw_maid(c, kind, frame, frames, skin="a"):
     t = frame / float(frames) * math.tau
     breath = math.sin(t)
+    qipao = skin != "a"
 
     if kind == "sleep":
-        draw_sleeping_body(c, breath)
-        draw_hair(c, -2.0, 10.0, breath * 2.0, sleeping=True)
-        draw_face(c, -2.0, 10.0, "sleep", 60)
+        if qipao:
+            draw_qipao_sleeping_body(c, breath)
+            draw_qipao_hair(c, -2.0, 10.0, breath * 2.0, sleeping=True)
+            draw_face(c, -2.0, 10.0, "sleep", 60, style="qipao")
+            draw_qipao_ornaments(c, -2.0, 10.0)
+        else:
+            draw_sleeping_body(c, breath)
+            draw_hair(c, -2.0, 10.0, breath * 2.0, sleeping=True)
+            draw_face(c, -2.0, 10.0, "sleep", 60)
         for i in range(3):
             prog = ((frame / float(frames)) + i / 3.0) % 1.0
             draw_z(c, 82 + prog * 12, 40 - prog * 30,
@@ -1001,11 +1250,18 @@ def draw_maid(c, kind, frame, frames):
         blush = 50
 
     c.ellipse(64 + body_dx * 0.3, 120.2, 22, 2.5, (20, 12, 10), 50)
-    draw_cape(c, body_dx, body_dy)
-    draw_standing_body(c, body_dx, body_dy, leg_l, leg_r)
-    draw_cape_front(c, body_dx, body_dy)
-    draw_hair(c, head_dx, head_dy, sway)
-    draw_face(c, head_dx, head_dy, expr, blush)
+    if qipao:
+        draw_qipao_body(c, body_dx, body_dy, leg_l, leg_r)
+        draw_qipao_hair(c, head_dx, head_dy, sway)
+        draw_face(c, head_dx, head_dy, expr, blush, style="qipao")
+        draw_qipao_ornaments(c, head_dx, head_dy)
+        draw_fur_shawl(c, body_dx, body_dy)
+    else:
+        draw_cape(c, body_dx, body_dy)
+        draw_standing_body(c, body_dx, body_dy, leg_l, leg_r)
+        draw_cape_front(c, body_dx, body_dy)
+        draw_hair(c, head_dx, head_dy, sway)
+        draw_face(c, head_dx, head_dy, expr, blush)
 
 
 def draw_maid_icon(size=32):
@@ -1071,12 +1327,12 @@ def png_bytes(rgba, width, height):
             chunk(b"IEND", b""))
 
 
-def render_frame(kind, frame, frames):
+def render_frame(kind, frame, frames, skin="a"):
     c = Canvas(FRAME * SS, SS)
     if kind in ("idle", "walk", "sleep", "pet"):
-        draw_maid(c, kind, frame, frames)
+        draw_maid(c, kind, frame, frames, skin)
     else:
-        draw_special(c, kind, frame, frames)
+        draw_special(c, kind, frame, frames, skin)
     return c.downsample(FRAME)
 
 
@@ -1190,34 +1446,39 @@ def main():
         ("emotion_disgust", 6), ("emotion_spoiled", 6),
         ("remind_drink", 6), ("remind_toilet", 6), ("remind_move", 6),
     ]
-    base_preview = []
-    action_preview = []
-    for kind, count in base_specs + action_specs:
-        outdir = ROOT / "assets" / "frames" / kind
-        outdir.mkdir(parents=True, exist_ok=True)
-        files = []
-        for i in range(count):
-            rgba = render_frame(kind, i, count)
-            path = outdir / f"frame_{i:02d}.png"
-            path.write_bytes(png_bytes(rgba, FRAME, FRAME))
-            files.append(path)
-            print(f"wrote {path.relative_to(ROOT)}")
-        if (kind, count) in base_specs:
-            base_preview.append((kind, files))
-        else:
-            action_preview.append((kind, files))
+    skins = [("skin_a", "a"), ("skin_b", "b")]
+    for skin_dir, skin in skins:
+        base_preview = []
+        action_preview = []
+        for kind, count in base_specs + action_specs:
+            outdir = ROOT / "assets" / "frames" / skin_dir / kind
+            outdir.mkdir(parents=True, exist_ok=True)
+            files = []
+            for i in range(count):
+                rgba = render_frame(kind, i, count, skin)
+                path = outdir / f"frame_{i:02d}.png"
+                path.write_bytes(png_bytes(rgba, FRAME, FRAME))
+                files.append(path)
+                print(f"wrote {path.relative_to(ROOT)}")
+            if (kind, count) in base_specs:
+                base_preview.append((kind, files))
+            else:
+                action_preview.append((kind, files))
+
+        (ROOT / "docs").mkdir(exist_ok=True)
+        suffix = "" if skin == "a" else f"_{skin_dir}"
+        (ROOT / "docs" / f"preview_frames{suffix}.png").write_bytes(
+            write_preview(base_preview))
+        (ROOT / "docs" / f"preview_actions{suffix}.png").write_bytes(
+            write_preview(action_preview))
+        print(f"wrote docs/preview_frames{suffix}.png")
+        print(f"wrote docs/preview_actions{suffix}.png")
 
     icon = ico_bytes([(16, draw_maid_icon(16)),
                       (32, draw_maid_icon(32)),
                       (48, draw_maid_icon(48))])
     (ROOT / "assets" / "icon.ico").write_bytes(icon)
     print("wrote assets/icon.ico")
-
-    (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "preview_frames.png").write_bytes(write_preview(base_preview))
-    (ROOT / "docs" / "preview_actions.png").write_bytes(write_preview(action_preview))
-    print("wrote docs/preview_frames.png")
-    print("wrote docs/preview_actions.png")
 
 
 if __name__ == "__main__":

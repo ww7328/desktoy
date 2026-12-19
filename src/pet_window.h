@@ -55,6 +55,7 @@ private:
     bool IsNightNow() const;
     void ToggleTopmost();
     void ToggleVisible();
+    void SetSkin(const std::wstring& skinId);
     void ShowTrayMenu();
     void ShowPetMenu();
     void HandleCommand(int command);
@@ -77,6 +78,8 @@ private:
     Assets assets_;
     PetSave save_;
     std::wstring savePath_;
+    std::wstring exeDir_;
+    std::wstring skin_ = L"skin_a";
 
     int dpi_ = 96;
     double scale_ = 1.0;

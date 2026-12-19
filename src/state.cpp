@@ -126,6 +126,7 @@ bool Load(const std::wstring& path, PetSave& save) {
         getBool(text, "visible", save.visible);
         getBool(text, "remindersPaused", save.remindersPaused);
         getString(text, "state", save.anim);
+        getString(text, "skin", save.skin);
         return true;
     } catch (...) {
         return false;
@@ -143,11 +144,12 @@ bool Save(const std::wstring& path, const PetSave& input) {
         char buffer[640];
         std::snprintf(buffer, sizeof(buffer),
                       "{\n"
-                      "  \"version\": 2,\n"
+                      "  \"version\": 3,\n"
                       "  \"hunger\": %.2f,\n"
                       "  \"energy\": %.2f,\n"
                       "  \"mood\": %.2f,\n"
                       "  \"state\": \"%s\",\n"
+                      "  \"skin\": \"%s\",\n"
                       "  \"x\": %d,\n"
                       "  \"y\": %d,\n"
                       "  \"topmost\": %s,\n"
@@ -157,6 +159,7 @@ bool Save(const std::wstring& path, const PetSave& input) {
                       "}\n",
                       stats.hunger, stats.energy, stats.mood,
                       input.anim == L"walk" ? "walk" : input.anim == L"sleep" ? "sleep" : "idle",
+                      input.skin == L"skin_b" ? "skin_b" : "skin_a",
                       input.x, input.y, input.topmost ? "true" : "false",
                       input.visible ? "true" : "false",
                       input.remindersPaused ? "true" : "false", input.lastSaved);

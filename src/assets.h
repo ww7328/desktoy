@@ -4,6 +4,7 @@
 #include <objidl.h>
 #include <gdiplus.h>
 
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -19,8 +20,12 @@ struct FrameSet {
 
 class Assets {
 public:
-    bool Load(HINSTANCE instance, const std::wstring& exeDir);
+    bool Load(HINSTANCE instance, const std::wstring& exeDir, const std::wstring& skinId);
     HICON LoadTrayIcon(int size) const;
+
+    const std::wstring& skin() const {
+        return skin_;
+    }
 
     const FrameSet& idle() const {
         return idle_;
@@ -46,12 +51,14 @@ public:
 private:
     bool LoadState(const std::wstring& name, const int* ids, int idCount, FrameSet& out);
     bool LoadExtra(const std::wstring& name, const int* ids, int idCount);
-    bool LoadExternal(const std::wstring& name, FrameSet& out);
+    bool LoadExternalFrame(const std::filesystem::path& dir, int index,
+                           std::unique_ptr<Gdiplus::Bitmap>& out);
     bool LoadEmbedded(const int* ids, int idCount, FrameSet& out);
     std::unique_ptr<Gdiplus::Bitmap> LoadFromResource(int id);
 
     HINSTANCE instance_ = nullptr;
     std::wstring exeDir_;
+    std::wstring skin_ = L"skin_a";
     FrameSet idle_;
     FrameSet walk_;
     FrameSet sleep_;

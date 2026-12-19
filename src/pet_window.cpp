@@ -30,6 +30,8 @@ constexpr int kMenuTrayExit = 4103;
 constexpr int kMenuTrayPauseReminders = 4104;
 constexpr int kMenuDanceBase = 4200;
 constexpr int kMenuEmotionBase = 4210;
+constexpr int kMenuSkinA = 4300;
+constexpr int kMenuSkinB = 4301;
 
 struct ActionSpec {
     const wchar_t* id;
@@ -84,6 +86,18 @@ void AppendActionSubmenus(HMENU menu, bool enabled) {
         AppendMenuW(menu, MF_POPUP | (enabled ? 0u : MF_GRAYED),
                     reinterpret_cast<UINT_PTR>(emotion), L"情绪");
     }
+}
+
+void AppendSkinSubmenu(HMENU menu, const std::wstring& current) {
+    HMENU skin = CreatePopupMenu();
+    if (!skin) {
+        return;
+    }
+    AppendMenuW(skin, MF_STRING | MFT_RADIOCHECK | (current != L"skin_b" ? MF_CHECKED : 0),
+                kMenuSkinA, L"女仆");
+    AppendMenuW(skin, MF_STRING | MFT_RADIOCHECK | (current == L"skin_b" ? MF_CHECKED : 0),
+                kMenuSkinB, L"旗袍");
+    AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(skin), L"皮肤");
 }
 
 const ActionSpec* FindAction(const std::wstring& id) {
@@ -163,14 +177,19 @@ bool PetWindow::Create(HINSTANCE instance, const std::wstring& exeDir) {
     windowWidth_ = Scale(kLogicalWidth);
     windowHeight_ = Scale(kLogicalHeight);
 
-    if (!assets_.Load(instance_, exeDir)) {
+    exeDir_ = exeDir;
+    savePath_ = state::DefaultPath();
+    bool loaded = state::Load(savePath_, save_);
+    if (loaded) {
+        skin_ = save_.skin == L"skin_b" ? L"skin_b" : L"skin_a";
+    }
+
+    if (!assets_.Load(instance_, exeDir_, skin_)) {
         MessageBoxW(nullptr, L"无法加载宠物动画帧。\n请确认 assets\\frames 目录存在，或重新解压完整安装包。",
                     L"DeskToy", MB_ICONERROR | MB_OK);
         return false;
     }
 
-    savePath_ = state::DefaultPath();
-    bool loaded = state::Load(savePath_, save_);
     if (loaded) {
         hunger_ = save_.stats.hunger;
         energy_ = save_.stats.energy;
@@ -899,6 +918,7 @@ void PetWindow::ShowPetMenu() {
     AppendMenuW(menu, MF_STRING, kMenuSleep, anim_ == AnimState::Sleep ? L"叫醒" : L"哄睡");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendActionSubmenus(menu, true);
+    AppendSkinSubmenu(menu, skin_);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuPauseReminders,
                 L"暂停提醒");
@@ -928,6 +948,7 @@ void PetWindow::ShowTrayMenu() {
     AppendMenuW(menu, MF_STRING | (topmost_ ? MF_CHECKED : 0), kMenuTrayTopmost, L"总在最前");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendActionSubmenus(menu, visible_);
+    AppendSkinSubmenu(menu, skin_);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuTrayPauseReminders,
                 L"暂停提醒");
@@ -963,6 +984,14 @@ void PetWindow::HandleCommand(int command) {
     }
     if (command >= kMenuEmotionBase && command < kMenuEmotionBase + kEmotionCount) {
         playAction(kEmotions[command - kMenuEmotionBase]);
+        return;
+    }
+    if (command == kMenuSkinA) {
+        SetSkin(L"skin_a");
+        return;
+    }
+    if (command == kMenuSkinB) {
+        SetSkin(L"skin_b");
         return;
     }
     switch (command) {
@@ -1016,6 +1045,29 @@ void PetWindow::ToggleTopmost() {
     SaveNow();
 }
 
+void PetWindow::SetSkin(const std::wstring& skinId) {
+    const std::wstring target = skinId == L"skin_b" ? L"skin_b" : L"skin_a";
+    if (target == skin_) {
+        return;
+    }
+    const std::wstring previous = skin_;
+    if (!assets_.Load(instance_, exeDir_, target)) {
+        assets_.Load(instance_, exeDir_, previous);
+        Say(L"Skin unavailable");
+        return;
+    }
+    skin_ = target;
+    save_.skin = skin_;
+    anim_ = AnimState::Idle;
+    specialId_.clear();
+    specialTimer_ = 0.0;
+    frame_ = 0;
+    frameClock_ = 0.0;
+    behaviorTimer_ = 4.0;
+    SaveNow();
+    Render();
+}
+
 void PetWindow::AddTray() {
     trayData_ = {};
     trayData_.cbSize = sizeof(trayData_);
@@ -1050,6 +1102,7 @@ void PetWindow::SaveNow() {
     save_.topmost = topmost_;
     save_.visible = visible_;
     save_.remindersPaused = remindersPaused_;
+    save_.skin = skin_;
     if (hwnd_ && IsWindow(hwnd_)) {
         RECT rect{};
         GetWindowRect(hwnd_, &rect);
