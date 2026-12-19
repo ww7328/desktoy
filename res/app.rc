@@ -35,8 +35,8 @@ IDR_PET_04 RCDATA "assets/frames/pet/frame_04.png"
 IDR_PET_05 RCDATA "assets/frames/pet/frame_05.png"
 
 1 VERSIONINFO
-FILEVERSION 0,5,0,0
-PRODUCTVERSION 0,5,0,0
+FILEVERSION 0,5,1,0
+PRODUCTVERSION 0,5,1,0
 FILEOS 0x40004L
 FILETYPE 0x1L
 BEGIN
@@ -46,11 +46,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "DeskToy"
             VALUE "FileDescription", "DeskToy desktop pet"
-            VALUE "FileVersion", "0.5.0"
+            VALUE "FileVersion", "0.5.1"
             VALUE "InternalName", "DeskToy"
             VALUE "OriginalFilename", "DeskToy.exe"
             VALUE "ProductName", "DeskToy"
-            VALUE "ProductVersion", "0.5.0"
+            VALUE "ProductVersion", "0.5.1"
         END
     END
     BLOCK "VarFileInfo"

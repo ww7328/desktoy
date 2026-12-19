@@ -28,37 +28,63 @@ constexpr int kMenuTrayToggle = 4101;
 constexpr int kMenuTrayTopmost = 4102;
 constexpr int kMenuTrayExit = 4103;
 constexpr int kMenuTrayPauseReminders = 4104;
-
+constexpr int kMenuDanceBase = 4200;
+constexpr int kMenuEmotionBase = 4210;
 
 struct ActionSpec {
     const wchar_t* id;
+    const wchar_t* label;
     const wchar_t* bubble;
     double frameSeconds;
     double duration;
 };
 
 const ActionSpec kDances[] = {
-    {L"dance_chinese", L"Water sleeves~", 0.14, 3.0},
-    {L"dance_indian", L"Mudra rhythm!", 0.14, 3.0},
-    {L"dance_sword", L"Sword dance!", 0.14, 3.0},
-    {L"dance_gym", L"Stretch & balance!", 0.14, 3.0},
-    {L"dance_energetic", L"Feel the beat!", 0.12, 2.8},
-    {L"dance_pole", L"Pole fitness!", 0.14, 3.0},
+    {L"dance_chinese", L"中国古典舞", L"Water sleeves~", 0.14, 3.0},
+    {L"dance_indian", L"印度舞", L"Mudra rhythm!", 0.14, 3.0},
+    {L"dance_sword", L"舞剑", L"Sword dance!", 0.14, 3.0},
+    {L"dance_gym", L"体操", L"Stretch & balance!", 0.14, 3.0},
+    {L"dance_energetic", L"劲舞", L"Feel the beat!", 0.12, 2.8},
+    {L"dance_pole", L"钢管舞（健身）", L"Pole fitness!", 0.14, 3.0},
 };
 
 const ActionSpec kEmotions[] = {
-    {L"emotion_angry", L"Hmph!", 0.18, 2.4},
-    {L"emotion_fear", L"Eek...!", 0.16, 2.4},
-    {L"emotion_cheeky", L"Hehe~", 0.18, 2.4},
-    {L"emotion_disgust", L"Yuck...", 0.18, 2.4},
-    {L"emotion_spoiled", L"Nooo~", 0.18, 2.8},
+    {L"emotion_angry", L"发脾气", L"Hmph!", 0.18, 2.4},
+    {L"emotion_fear", L"恐惧", L"Eek...!", 0.16, 2.4},
+    {L"emotion_cheeky", L"嬉皮笑脸", L"Hehe~", 0.18, 2.4},
+    {L"emotion_disgust", L"恶心作呕", L"Yuck...", 0.18, 2.4},
+    {L"emotion_spoiled", L"顽皮耍赖", L"Nooo~", 0.18, 2.8},
 };
 
 const ActionSpec kReminders[] = {
-    {L"remind_drink", L"Drink water!", 0.16, 3.0},
-    {L"remind_toilet", L"Restroom break!", 0.16, 3.0},
-    {L"remind_move", L"Stretch time!", 0.16, 3.0},
+    {L"remind_drink", L"喝水", L"Drink water!", 0.16, 3.0},
+    {L"remind_toilet", L"上厕所", L"Restroom break!", 0.16, 3.0},
+    {L"remind_move", L"起来活动", L"Stretch time!", 0.16, 3.0},
 };
+
+constexpr int kDanceCount = static_cast<int>(sizeof(kDances) / sizeof(kDances[0]));
+constexpr int kEmotionCount = static_cast<int>(sizeof(kEmotions) / sizeof(kEmotions[0]));
+
+// Appends the 舞蹈 / 情绪 submenus shared by the pet menu and the tray menu.
+void AppendActionSubmenus(HMENU menu, bool enabled) {
+    const UINT itemFlags = MF_STRING | (enabled ? 0u : MF_GRAYED);
+    HMENU dance = CreatePopupMenu();
+    if (dance) {
+        for (int i = 0; i < kDanceCount; ++i) {
+            AppendMenuW(dance, itemFlags, kMenuDanceBase + i, kDances[i].label);
+        }
+        AppendMenuW(menu, MF_POPUP | (enabled ? 0u : MF_GRAYED),
+                    reinterpret_cast<UINT_PTR>(dance), L"舞蹈");
+    }
+    HMENU emotion = CreatePopupMenu();
+    if (emotion) {
+        for (int i = 0; i < kEmotionCount; ++i) {
+            AppendMenuW(emotion, itemFlags, kMenuEmotionBase + i, kEmotions[i].label);
+        }
+        AppendMenuW(menu, MF_POPUP | (enabled ? 0u : MF_GRAYED),
+                    reinterpret_cast<UINT_PTR>(emotion), L"情绪");
+    }
+}
 
 const ActionSpec* FindAction(const std::wstring& id) {
     for (const auto& spec : kDances) {
@@ -871,6 +897,9 @@ void PetWindow::ShowPetMenu() {
     AppendMenuW(menu, MF_STRING, kMenuFeed, L"喂食");
     AppendMenuW(menu, MF_STRING, kMenuPet, L"抚摸");
     AppendMenuW(menu, MF_STRING, kMenuSleep, anim_ == AnimState::Sleep ? L"叫醒" : L"哄睡");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendActionSubmenus(menu, true);
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuPauseReminders,
                 L"暂停提醒");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -897,6 +926,9 @@ void PetWindow::ShowTrayMenu() {
     }
     AppendMenuW(menu, MF_STRING, kMenuTrayToggle, visible_ ? L"隐藏宠物" : L"显示宠物");
     AppendMenuW(menu, MF_STRING | (topmost_ ? MF_CHECKED : 0), kMenuTrayTopmost, L"总在最前");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendActionSubmenus(menu, visible_);
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (remindersPaused_ ? MF_CHECKED : 0), kMenuTrayPauseReminders,
                 L"暂停提醒");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -916,6 +948,22 @@ void PetWindow::ShowTrayMenu() {
 void PetWindow::HandleCommand(int command) {
     if (command) {
         TouchInteraction();
+    }
+    // Menu-triggered dance / emotion: wake first if sleeping, then play.
+    auto playAction = [this](const ActionSpec& spec) {
+        if (anim_ == AnimState::Sleep) {
+            SetAnim(AnimState::Idle);
+            SaveNow();
+        }
+        PlaySpecial(spec.id, spec.bubble, spec.frameSeconds, spec.duration);
+    };
+    if (command >= kMenuDanceBase && command < kMenuDanceBase + kDanceCount) {
+        playAction(kDances[command - kMenuDanceBase]);
+        return;
+    }
+    if (command >= kMenuEmotionBase && command < kMenuEmotionBase + kEmotionCount) {
+        playAction(kEmotions[command - kMenuEmotionBase]);
+        return;
     }
     switch (command) {
         case kMenuFeed:

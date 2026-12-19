@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="${VERSION:-0.5.0}"
+VERSION="${VERSION:-0.5.1}"
 EXE="$ROOT/build/DeskToy.exe"
 STAGE="$ROOT/dist/DeskToy-${VERSION}-win64"
 ZIP="$ROOT/dist/DeskToy-${VERSION}-win64.zip"
@@ -21,6 +21,7 @@ cp "$ROOT/assets/icon.ico" "$STAGE/assets/icon.ico"
 cp "$ROOT/README.md" "$STAGE/README.md"
 cp "$ROOT/docs/wine-idle.png" "$ROOT/docs/wine-pet.png" "$ROOT/docs/wine-sleep.png" \
    "$ROOT/docs/wine-dance.png" "$ROOT/docs/wine-emotion.png" "$ROOT/docs/wine-reminder.png" \
+   "$ROOT/docs/wine-menu-dance.png" \
    "$ROOT/docs/preview_frames.png" "$ROOT/docs/preview_actions.png" "$STAGE/docs/"
 
 (
